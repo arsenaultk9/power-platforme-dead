@@ -1,4 +1,4 @@
-# Étape 8 — Assemblage et finalisation
+# Étape 9 — Assemblage et finalisation
 
 ## Objectif
 

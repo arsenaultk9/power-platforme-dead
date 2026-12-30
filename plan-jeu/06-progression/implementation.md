@@ -1,4 +1,4 @@
-# Étape 5 — Expérience, niveaux et potions
+# Étape 6 — Expérience, niveaux et potions
 
 ## Objectif
 

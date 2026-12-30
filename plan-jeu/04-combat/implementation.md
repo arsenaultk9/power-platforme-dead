@@ -1,4 +1,4 @@
-# Étape 3 — Combat de base
+# Étape 4 — Combat de base
 
 ## Objectif
 

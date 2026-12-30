@@ -1,4 +1,4 @@
-# Étape 4 — Pouvoirs des personnages
+# Étape 5 — Pouvoirs des personnages
 
 ## Objectif
 

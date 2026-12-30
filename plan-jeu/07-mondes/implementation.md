@@ -1,4 +1,4 @@
-# Étape 6 — Les quatre mondes
+# Étape 7 — Les quatre mondes
 
 ## Objectif
 

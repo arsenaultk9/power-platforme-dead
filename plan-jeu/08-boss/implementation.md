@@ -1,4 +1,4 @@
-# Étape 7 — Boss et difficulté
+# Étape 8 — Boss et difficulté
 
 ## Objectif
 

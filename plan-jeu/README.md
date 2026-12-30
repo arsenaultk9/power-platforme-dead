@@ -28,17 +28,18 @@ encore le code du jeu.
 
 1. [Choisir les outils et préparer le projet](01-preparation/implementation.md)
 2. [Créer les déplacements de plateforme](02-deplacements/implementation.md)
-3. [Ajouter le combat de base](03-combat/implementation.md)
-4. [Créer les quatre pouvoirs](04-pouvoirs/implementation.md)
-5. [Ajouter progression et potions](05-progression/implementation.md)
-6. [Construire les quatre mondes](06-mondes/implementation.md)
-7. [Créer les quatre boss](07-boss/implementation.md)
-8. [Assembler et finaliser le jeu](08-finalisation/implementation.md)
+3. [Concevoir les quatre personnages](03-personnages/implementation.md)
+4. [Ajouter le combat de base](04-combat/implementation.md)
+5. [Créer les quatre pouvoirs](05-pouvoirs/implementation.md)
+6. [Ajouter progression et potions](06-progression/implementation.md)
+7. [Construire les quatre mondes](07-mondes/implementation.md)
+8. [Créer les quatre boss](08-boss/implementation.md)
+9. [Assembler et finaliser le jeu](09-finalisation/implementation.md)
 
 Chaque dossier contient un fichier `implementation.md` avec les tâches et un
 fichier `validation.md` avec les essais à effectuer avant de passer à la suite.
-Les étapes s'appuient sur les précédentes ; garde des éléments visuels simples
-jusqu'à ce que le jeu fonctionne.
+Les étapes s'appuient sur les précédentes ; l'étape 3 remplace le personnage
+provisoire par les designs validés avant d'ajouter le combat.
 
 ## Choix à préciser
 
