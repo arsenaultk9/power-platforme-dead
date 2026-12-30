@@ -35,3 +35,19 @@ Ne pas se fier uniquement à un résumé d'une conversation précédente.
 - Maintenir à jour les instructions de lancement et de validation lorsque le
   projet et ses outils sont créés ou modifiés.
 - Utiliser des ressources originales ou dont l'utilisation est autorisée.
+
+## Qualité et modularité du code
+
+- Garder les scènes Phaser concentrées sur le cycle de vie et l'orchestration ;
+  extraire les responsabilités distinctes (monde, commandes, joueur, combat,
+  interface et sélection) dans des modules cohérents.
+- Préférer des fonctions et modules courts, à responsabilité claire, avec des
+  entrées et sorties explicites. Éviter les dépendances cachées et les modules
+  minuscules qui ne font qu'ajouter de l'indirection.
+- Regrouper les données et réglages liés à une fonctionnalité ; ne pas recopier
+  les règles du plan dans plusieurs scènes ou systèmes.
+- Lors d'une refactorisation, conserver les comportements, commandes et textes
+  existants sauf demande explicite ; mettre à jour tous les appelants concernés.
+- Après chaque étape du jeu, faire une passe de maintenance ciblée pour réduire
+  le couplage et garder les fichiers lisibles, sans commencer l'étape suivante.
+- Vérifier les changements avec les commandes de build et tests déjà disponibles.
