@@ -1,5 +1,7 @@
 import { performPlayerAttack } from './combat';
 import { performCharacterPower } from './powers';
+import { saveProgression, useHealthPotion, usePowerPotion } from '../../progression';
+import { showCombatText, updatePlayerHealthText, updateProgressionText } from './ui';
 
 export function setupControls (scene)
 {
@@ -42,4 +44,37 @@ export function setupControls (scene)
             performCharacterPower(scene, scene.input.activePointer);
         }
     });
+    scene.input.keyboard.on('keydown', (event) => {
+        if (!event.repeat)
+        {
+            if (event.key.toLowerCase() === 's')
+            {
+                usePotion(scene, 'health');
+            }
+            else if (event.key === '2')
+            {
+                usePotion(scene, 'power');
+            }
+        }
+    });
+}
+
+function usePotion (scene, type)
+{
+    const result = type === 'health'
+        ? useHealthPotion(scene.progression)
+        : usePowerPotion(scene.progression);
+
+    if (!result.used)
+    {
+        showCombatText(scene, result.reason);
+        return;
+    }
+
+    scene.playerHealth = scene.progression.playerHealth;
+    scene.powerPoints = scene.progression.powerPoints;
+    saveProgression(scene.progression);
+    updatePlayerHealthText(scene);
+    updateProgressionText(scene);
+    showCombatText(scene, type === 'health' ? 'Potion de vie utilisée' : 'Potion de pouvoir utilisée');
 }

@@ -67,6 +67,21 @@ export function createCharacterCards (scene)
             lineSpacing: 2
         }).setOrigin(0.5);
 
+        const locked = character.unlockLevel > scene.progression.level;
+        if (locked)
+        {
+            scene.add.rectangle(centerX, 420, CARD_WIDTH - 4, CARD_HEIGHT - 4, 0x090c14, 0.62)
+                .setStrokeStyle(2, 0x7d8798);
+            scene.add.text(centerX, 420, `VERROUILLÉ\nNiveau ${character.unlockLevel}`, {
+                fontFamily: 'Arial Black, Arial',
+                fontSize: 18,
+                fontStyle: 'bold',
+                color: '#b8c1cf',
+                align: 'center',
+                lineSpacing: 8
+            }).setOrigin(0.5);
+        }
+
         background.on('pointerover', () => {
             if (scene.selectedCharacterId !== character.id)
             {
@@ -91,7 +106,10 @@ export function createCharacterCards (scene)
             scene.updateCharacterCards();
         });
         background.on('pointerdown', () => {
-            scene.selectCharacter(character);
+            if (character.unlockLevel <= scene.progression.level)
+            {
+                scene.selectCharacter(character);
+            }
             scene.tweens.add({
                 targets: characterImage,
                 scaleX: 2.28,

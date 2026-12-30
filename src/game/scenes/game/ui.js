@@ -1,3 +1,9 @@
+import {
+    getNextExperienceThreshold,
+    HEALTH_POTION_RESTORE,
+    POWER_POTION_RESTORE
+} from '../../progression';
+
 export function createGameHud (scene)
 {
     scene.playerHealthText = scene.add.text(18, 18, '', {
@@ -37,9 +43,28 @@ export function createGameHud (scene)
         padding: { x: 10, y: 6 }
     }).setOrigin(0.5, 0).setScrollFactor(0);
 
+    scene.progressionText = scene.add.text(18, 64, '', {
+        fontFamily: 'Arial',
+        fontSize: 14,
+        fontStyle: 'bold',
+        color: '#dceaf7',
+        backgroundColor: '#111827',
+        padding: { x: 12, y: 7 }
+    }).setOrigin(0, 0).setScrollFactor(0);
+
+    scene.potionText = scene.add.text(18, 108, '', {
+        fontFamily: 'Arial',
+        fontSize: 13,
+        color: '#dceaf7',
+        backgroundColor: '#111827',
+        padding: { x: 12, y: 7 },
+        align: 'left'
+    }).setOrigin(0, 0).setScrollFactor(0);
+
     scene.add.text(1006, 18, 'Clic • Attaque\nÉchap • Menu', {
         fontFamily: 'Arial', fontSize: 14, color: '#c7d3df', align: 'right'
     }).setOrigin(1, 0).setScrollFactor(0);
+    updateProgressionText(scene);
 }
 
 export function showCombatText (scene, text)
@@ -53,4 +78,18 @@ export function showCombatText (scene, text)
 export function updatePlayerHealthText (scene)
 {
     scene.playerHealthText.setText(`JOUEUR  ${scene.playerHealth} / ${scene.PLAYER_MAX_HEALTH} PV`);
+}
+
+export function updateProgressionText (scene)
+{
+    const nextThreshold = getNextExperienceThreshold(scene.progression.level);
+    const experience = nextThreshold === null
+        ? `${scene.progression.experience} XP • maximum`
+        : `${scene.progression.experience} / ${nextThreshold} XP`;
+
+    scene.progressionText.setText(`NIVEAU ${scene.progression.level}  •  ${experience}`);
+    scene.potionText.setText(
+        `S • Potion de vie (${scene.progression.healthPotions}) • +${HEALTH_POTION_RESTORE} PV\n` +
+        `2 • Potion de pouvoir (${scene.progression.powerPotions}) • +${POWER_POTION_RESTORE} PP`
+    );
 }

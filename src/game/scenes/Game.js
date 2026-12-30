@@ -5,6 +5,7 @@ import { createPlayer, updatePlayer } from './game/player';
 import { createGameHud } from './game/ui';
 import { createWorld } from './game/world';
 import { updateCharacterPower } from './game/powers';
+import { loadProgression, getMaxHealth, getMaxPowerPoints } from '../progression';
 
 export class Game extends Scene
 {
@@ -27,6 +28,10 @@ export class Game extends Scene
 
     create ()
     {
+        this.progression = loadProgression();
+        this.PLAYER_MAX_HEALTH = getMaxHealth(this.progression.level);
+        this.POWER_MAX_POINTS = getMaxPowerPoints(this.progression.level);
+
         createWorld(this);
         createPlayer(this);
         createEnemy(this);

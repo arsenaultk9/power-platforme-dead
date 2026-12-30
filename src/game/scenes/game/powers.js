@@ -1,5 +1,6 @@
 import { aimDirection, damageEnemy } from './combat';
 import { showCombatText } from './ui';
+import { saveProgression } from '../../progression';
 
 const POWERS = {
     anthony: { cost: 25, cooldown: 8000, duration: 3000, start: createShield, update: updateShield },
@@ -12,12 +13,13 @@ export function initializeCharacterPower (scene)
 {
     scene.power = POWERS[scene.character.id];
     scene.powerName = (scene.character.powerLabel ?? scene.character.power).toUpperCase();
-    scene.powerPointsMax = 100;
-    scene.powerPoints = scene.powerPointsMax;
+    scene.powerPointsMax = scene.POWER_MAX_POINTS;
+    scene.powerPoints = scene.progression.powerPoints;
     scene.powerCooldownUntil = 0;
     scene.powerActiveUntil = 0;
     scene.powerObjects = [];
     scene.lastPowerPointsAt = scene.time.now;
+    scene.lastPowerSaveAt = scene.time.now;
 }
 
 export function updateCharacterPower (scene)
@@ -26,6 +28,12 @@ export function updateCharacterPower (scene)
     const elapsed = now - scene.lastPowerPointsAt;
     scene.lastPowerPointsAt = now;
     scene.powerPoints = Math.min(scene.powerPointsMax, scene.powerPoints + elapsed * 4 / 1000);
+    scene.progression.powerPoints = scene.powerPoints;
+    if (now - scene.lastPowerSaveAt >= 1000)
+    {
+        scene.lastPowerSaveAt = now;
+        saveProgression(scene.progression);
+    }
 
     if (scene.playerAlive && now < scene.powerActiveUntil)
     {
@@ -73,6 +81,8 @@ export function performCharacterPower (scene, pointer)
     }
 
     scene.powerPoints -= cost;
+    scene.progression.powerPoints = scene.powerPoints;
+    saveProgression(scene.progression);
     scene.powerCooldownUntil = now + cooldown;
     scene.powerActiveUntil = duration ? now + duration : 0;
     scene.powerDirection = direction;

@@ -48,6 +48,18 @@ La réserve de 100 PP se régénère de 4 PP par seconde.
 | Kevin | Flamme éternelle inflige des dégâts périodiques du côté visé pendant 4 s | 25 PP | 8 s |
 | Anthony | Infinite protège pendant 3 s et lance automatiquement un éclair bleu de 20 dégâts par seconde sur l’ennemi | 25 PP | 8 s |
 
+Chaque ennemi vaincu rapporte 50 XP, une seule fois. Les seuils sont 100,
+250, 450 puis 700 XP. Chaque niveau augmente la vie maximale de 20 PV et la
+réserve maximale de pouvoir de 10 PP. Un niveau donne aussi une potion de vie
+et une potion de points de pouvoir. Marc-Antoine se débloque au niveau 2,
+Kevin au niveau 3 et Anthony au niveau 4.
+
+Appuyez sur `S` pour utiliser une potion de vie (+40 PV) ou sur `2` pour
+utiliser une potion de pouvoir (+50 PP). Les potions ne dépassent pas leur
+maximum et leur inventaire est limité à 9 unités par type. La progression,
+la vie, les points de pouvoir et l'inventaire sont sauvegardés automatiquement
+dans le navigateur avec `localStorage`.
+
 Pour créer les fichiers de production:
 
 ```powershell

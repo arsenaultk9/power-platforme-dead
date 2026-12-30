@@ -19,7 +19,7 @@ export function createPlayer (scene)
     scene.player.body.setMaxVelocity(330, 850);
     scene.player.body.setDragX(900);
     scene.player.setName('player');
-    scene.playerHealth = scene.PLAYER_MAX_HEALTH;
+    scene.playerHealth = scene.progression.playerHealth;
     scene.playerAlive = true;
     scene.lastPlayerAttackAt = -scene.PLAYER_ATTACK_COOLDOWN;
     initializeCharacterPower(scene);

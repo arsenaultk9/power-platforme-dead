@@ -3,6 +3,7 @@ import { CHARACTERS } from '../characters';
 import { createCharacterCards, updateCharacterCards } from './menu/characterCards';
 import { createMenuFooter, createMenuHeader } from './menu/presentation';
 import { createPlayButton } from './menu/playButton';
+import { loadProgression } from '../progression';
 
 export class MainMenu extends Scene
 {
@@ -13,13 +14,15 @@ export class MainMenu extends Scene
 
     create ()
     {
+        this.progression = loadProgression();
         this.add.image(512, 384, 'menu-arena');
         createMenuHeader(this);
 
         this.characterCards = createCharacterCards(this);
         createPlayButton(this);
         const savedId = this.registry.get('selectedCharacter');
-        this.selectCharacter(CHARACTERS.find(({ id }) => id === savedId) ?? CHARACTERS[0]);
+        const savedCharacter = CHARACTERS.find(({ id }) => id === savedId);
+        this.selectCharacter(savedCharacter?.unlockLevel <= this.progression.level ? savedCharacter : CHARACTERS[0]);
         createMenuFooter(this);
         this.setupKeyboardInput();
     }
@@ -42,6 +45,11 @@ export class MainMenu extends Scene
 
     selectCharacter (character)
     {
+        if (character.unlockLevel > this.progression.level)
+        {
+            return;
+        }
+
         this.selectedCharacterId = character.id;
         this.registry.set('selectedCharacter', character.id);
         this.updateCharacterCards();

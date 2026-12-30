@@ -1,4 +1,5 @@
-import { showCombatText, updatePlayerHealthText } from './ui';
+import { showCombatText, updatePlayerHealthText, updateProgressionText } from './ui';
+import { addExperience, EXPERIENCE_PER_DEFEAT, saveProgression } from '../../progression';
 
 export function createEnemy (scene)
 {
@@ -108,6 +109,8 @@ function damagePlayer (scene, damage)
     }
 
     scene.playerHealth = Math.max(0, scene.playerHealth - damage);
+    scene.progression.playerHealth = scene.playerHealth;
+    saveProgression(scene.progression);
     updatePlayerHealthText(scene);
     flashTarget(scene, scene.player, 0xff6b72);
     showCombatText(scene, `JOUEUR -${damage} PV`);
@@ -127,7 +130,24 @@ function defeatEnemy (scene)
     scene.enemy.setFillStyle(0x555555);
     scene.enemy.setAlpha(0.65);
     scene.enemyHealthText.setText('ENNEMI vaincu');
-    showCombatText(scene, 'ENNEMI vaincu');
+    const levelsGained = addExperience(scene.progression, EXPERIENCE_PER_DEFEAT);
+    const levelText = levelsGained.length ? ` • niveau ${levelsGained.at(-1)} atteint` : '';
+    showCombatText(scene, `ENNEMI vaincu • +${EXPERIENCE_PER_DEFEAT} XP${levelText}`);
+
+    if (levelsGained.length)
+    {
+        scene.PLAYER_MAX_HEALTH = 100 + (scene.progression.level - 1) * 20;
+        scene.POWER_MAX_POINTS = 100 + (scene.progression.level - 1) * 10;
+        scene.playerHealth = scene.progression.playerHealth;
+        scene.powerPointsMax = scene.POWER_MAX_POINTS;
+        scene.powerPoints = scene.progression.powerPoints;
+    }
+
+    scene.progression.playerHealth = scene.playerHealth;
+    scene.progression.powerPoints = scene.powerPoints;
+    saveProgression(scene.progression);
+    updatePlayerHealthText(scene);
+    updateProgressionText(scene);
 }
 
 function defeatPlayer (scene)
