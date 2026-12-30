@@ -21,4 +21,4 @@ Les réglages des boss dans `src/game/worlds.js` restent à équilibrer en jeu.
 - Le boss du Volcan vole et lance des boules de feu.
 - Le boss de l’Espace se téléporte dans l’arène.
 - Le boss du Multivers combine les attaques précédentes, les attaques spéciales
-  des autres boss et possède 200 PV.
+  des autres boss, possède 180 PV et dispose d’une ouverture plus longue.

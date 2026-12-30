@@ -16,7 +16,7 @@ export const WORLDS = [
     },
     {
         name: 'Multivers', character: 'anthony', enemies: ['Spectre de faille', 'Œil du chaos', 'Masque astral'], sprite: 'rift', shiftsUniverse: true,
-        boss: { id: 'multiverse', name: 'Gardien des failles', health: 200, damage: 20, warning: 780, opening: 1300, attacks: ['rift', 'laser', 'wave', 'fireballs', 'teleport', 'crabs', 'jellyfish'] },
+        boss: { id: 'multiverse', name: 'Gardien des failles', health: 180, damage: 14, warning: 900, opening: 1800, attacks: ['rift', 'laser', 'wave', 'fireballs', 'teleport', 'crabs', 'jellyfish'] },
         terrain: [[630, 570, 72], [620, 680, 88], [620, 520, 96]]
     }
 ];

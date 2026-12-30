@@ -8,7 +8,7 @@
 - [ ] Les crabes et méduses du boss de Mer sont visibles et attaquent le joueur.
 - [ ] Le boss du Volcan vole et lance des boules de feu.
 - [ ] Le boss de l’Espace se téléporte dans plusieurs positions de l’arène.
-- [ ] Le boss du Multivers utilise les attaques combinées et possède 200 PV.
+- [ ] Le boss du Multivers utilise les attaques combinées, possède 180 PV et reste jouable.
 
 Essais Phaser : portail bloqué avant victoire, protection hors ouverture,
 impacts des quatre boss, double appel de dégâts sans double récompense,
