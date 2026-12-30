@@ -72,7 +72,7 @@ export function performPlayerAttack (scene, pointer)
         x: slashX + direction * 18,
         scaleX: direction > 0 ? 1.35 : -1.35,
         scaleY: 0.55,
-        duration: 300,
+        duration: 500,
         onComplete: () => slash.destroy()
     });
     scene.tweens.add({
@@ -80,7 +80,7 @@ export function performPlayerAttack (scene, pointer)
         alpha: 0,
         x: slashX + direction * 26,
         scaleY: 0.45,
-        duration: 260,
+        duration: 460,
         onComplete: () => innerSlash.destroy()
     });
     scene.tweens.add({
@@ -88,7 +88,7 @@ export function performPlayerAttack (scene, pointer)
         alpha: 0,
         scaleX: 1.8,
         scaleY: 1.8,
-        duration: 260,
+        duration: 460,
         onComplete: () => attackGlow.destroy()
     });
 

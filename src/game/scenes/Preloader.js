@@ -59,6 +59,7 @@ export class Preloader extends Scene
                     repeat: -1
                 });
             }
+
         });
 
         this.scene.start('MainMenu');
@@ -122,4 +123,5 @@ export class Preloader extends Scene
 
         texture.refresh();
     }
+
 }
