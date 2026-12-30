@@ -31,10 +31,11 @@ jambes et balançant ses avant-bras en opposition, générées au chargement à 
 de son sprite original. L'animation suit
 la vitesse de déplacement et s'arrête à l'immobilité et pendant les sauts.
 
-Déplacez la souris pour viser et cliquez avec le bouton gauche pour lancer un
-tir provisoire. Il disparaît au contact du sol, d'une plateforme ou d'un
-obstacle. Il ne fait aucun dégât et ne représente pas encore le pouvoir d'un
-personnage.
+Déplacez la souris pour viser et cliquez avec le bouton gauche pour utiliser
+l'attaque de base au corps à corps. Elle a une portée de 60 pixels, une cadence
+de 450 ms et inflige 20 dégâts. Un ennemi d'essai poursuit le joueur, attaque
+automatiquement à portée et inflige 10 dégâts toutes les 800 ms. Les jauges
+affichent la vie du joueur et de l'ennemi.
 
 Pour créer les fichiers de production:
 
