@@ -6,6 +6,7 @@ encore le code du jeu.
 ## Choix confirmés
 
 - JavaScript avec le moteur Phaser, sur PC.
+- Exécution du jeu dans un navigateur sur PC.
 - Jeu solo de plateforme en 2D, vu de côté.
 - Le joueur choisit un des quatre personnages ; chacun possède son propre pouvoir.
 - Le dernier monde se déroule entre plusieurs univers.
@@ -38,7 +39,6 @@ jusqu'à ce que le jeu fonctionne.
 
 ## Choix à préciser
 
-- Exécution sur PC dans un navigateur ou sous forme d'application de bureau.
 - Fonctionnement des passages entre les univers du dernier monde.
 - Règles de combat, d'expérience, de potions et de difficulté.
 - Apparence de Marc-Antoine et détails des personnages non précisés.

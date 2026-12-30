@@ -1,6 +1,7 @@
 # Validation — Préparation
 
-- [ ] Le projet s'ouvre avec les outils choisis.
-- [ ] Il démarre avec la commande ou l'action documentée.
-- [ ] Un écran apparaît et le jeu se ferme normalement.
-- [ ] Le lancement sur PC et les versions de JavaScript et Phaser sont documentés.
+- [x] Le projet s'ouvre avec les outils choisis.
+- [x] Il démarre avec la commande `npm run dev`.
+- [x] Un écran de démarrage apparaît dans le navigateur.
+- [ ] La fermeture complète du jeu est testée séparément; dans le navigateur, fermer l'onglet reste le comportement prévu.
+- [x] Le lancement dans un navigateur sur PC et les versions Node.js, npm, Vite et Phaser sont documentés.
