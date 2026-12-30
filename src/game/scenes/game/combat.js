@@ -1,16 +1,27 @@
 import { showCombatText, updatePlayerHealthText, updateProgressionText } from './ui';
-import { addExperience, EXPERIENCE_PER_DEFEAT, saveProgression } from '../../progression';
+import {
+    addExperience, EXPERIENCE_PER_BOSS, EXPERIENCE_PER_DEFEAT,
+    getMaxHealth, getMaxPowerPoints, saveProgression
+} from '../../progression';
+import { prepareBoss, updateBoss } from './boss';
+import { celebrateVictory, playTone } from './effects';
 import { updatePortal } from './world';
 
 export function createEnemy (scene)
 {
-    scene.enemy = scene.physics.add.sprite(1490, 680, scene.zone.sprite);
+    const boss = scene.zone.arena && scene.progression.cleared;
+    scene.enemy = scene.physics.add.sprite(boss ? 2100 : 1490, boss ? 650 : 680,
+        boss ? `${scene.zone.world.sprite}-0` : scene.zone.sprite);
+    if (boss)
+    {
+        prepareBoss(scene);
+    }
     scene.enemy.body.setSize(48, 64);
     scene.enemy.body.setCollideWorldBounds(true);
     scene.enemy.body.setMaxVelocity(130, 850);
     scene.enemy.body.setDragX(600);
     scene.enemy.setName('enemy');
-    scene.enemyHealth = scene.ENEMY_MAX_HEALTH;
+    scene.enemyHealth = scene.boss?.config.health ?? scene.ENEMY_MAX_HEALTH;
     scene.lastEnemyAttackAt = -scene.ENEMY_ATTACK_COOLDOWN;
 
     scene.physics.add.collider(scene.enemy, scene.platforms);
@@ -23,7 +34,7 @@ export function createEnemy (scene)
         color: '#ffe0d8',
         backgroundColor: '#4a2020',
         padding: { x: 7, y: 4 }
-    }).setOrigin(0.5);
+    }).setOrigin(0.5).setDepth(5);
     updateEnemyHealthText(scene);
 }
 
@@ -40,7 +51,7 @@ export function performPlayerAttack (scene, pointer)
         return;
     }
 
-    const now = scene.time.now;
+    const now = scene.playTime;
 
     if (now - scene.lastPlayerAttackAt < scene.PLAYER_ATTACK_COOLDOWN)
     {
@@ -86,10 +97,16 @@ export function damageEnemy (scene, damage)
         return;
     }
 
+    if (scene.boss && scene.boss.phase !== 'opening')
+    {
+        showCombatText(scene, 'Boss protégé • attends l’ouverture');
+        return;
+    }
     scene.enemyHealth = Math.max(0, scene.enemyHealth - damage);
     updateEnemyHealthText(scene);
     flashTarget(scene, scene.enemy, 0xffd8c5);
-    showCombatText(scene, `ENNEMI -${damage} PV`);
+    playTone(scene, 175, 65, 0.12);
+    showCombatText(scene, `${scene.boss ? 'BOSS' : 'ENNEMI'} -${damage} PV`);
 
     if (scene.enemyHealth === 0)
     {
@@ -104,7 +121,7 @@ function damagePlayer (scene, damage)
         return;
     }
 
-    if (scene.character.id === 'anthony' && scene.time.now < scene.powerActiveUntil)
+    if (scene.character.id === 'anthony' && scene.playTime < scene.powerActiveUntil)
     {
         showCombatText(scene, 'INFINITE • attaque bloquée');
         return;
@@ -131,17 +148,27 @@ function defeatEnemy (scene)
     scene.enemy.body.enable = false;
     scene.enemy.setTint(0x777777);
     scene.enemy.setAlpha(0.65);
-    scene.enemyHealthText.setText('ENNEMI vaincu');
+    const name = scene.boss?.config.name ?? 'ENNEMI';
+    scene.enemyHealthText.setText(`${name} vaincu`);
+    if (scene.boss)
+    {
+        celebrateVictory(scene);
+        scene.boss.crown.destroy();
+        scene.boss.banner.destroy();
+        scene.boss.effect.clear();
+        scene.progression.bossDefeated = true;
+    }
     scene.progression.cleared = true;
     updatePortal(scene);
-    const levelsGained = addExperience(scene.progression, EXPERIENCE_PER_DEFEAT);
+    const reward = scene.boss ? EXPERIENCE_PER_BOSS : EXPERIENCE_PER_DEFEAT;
+    const levelsGained = addExperience(scene.progression, reward);
     const levelText = levelsGained.length ? ` • niveau ${levelsGained.at(-1)} atteint` : '';
-    showCombatText(scene, `ENNEMI vaincu • +${EXPERIENCE_PER_DEFEAT} XP${levelText}`);
+    showCombatText(scene, `${name} vaincu • +${reward} XP${levelText}`);
 
     if (levelsGained.length)
     {
-        scene.PLAYER_MAX_HEALTH = 100 + (scene.progression.level - 1) * 20;
-        scene.POWER_MAX_POINTS = 100 + (scene.progression.level - 1) * 10;
+        scene.PLAYER_MAX_HEALTH = getMaxHealth(scene.progression.level);
+        scene.POWER_MAX_POINTS = getMaxPowerPoints(scene.progression.level);
         scene.playerHealth = scene.progression.playerHealth;
         scene.powerPointsMax = scene.POWER_MAX_POINTS;
         scene.powerPoints = scene.progression.powerPoints;
@@ -152,6 +179,13 @@ function defeatEnemy (scene)
     saveProgression(scene.progression);
     updatePlayerHealthText(scene);
     updateProgressionText(scene);
+    if (scene.zone.arena && !scene.boss)
+    {
+        scene.enemy.destroy();
+        scene.enemyHealthText.destroy();
+        scene.enemyAlive = true;
+        createEnemy(scene);
+    }
 }
 
 function defeatPlayer (scene)
@@ -163,7 +197,7 @@ function defeatPlayer (scene)
     scene.player.anims.stop();
     scene.player.setTint(0x777777);
     showCombatText(scene, 'Vous avez été vaincu');
-    scene.time.delayedCall(900, () => scene.scene.start('GameOver'));
+    scene.time.delayedCall(900, () => scene.scene.start('GameOver', { victory: false }));
 }
 
 function flashTarget (scene, target, tint)
@@ -179,7 +213,8 @@ function flashTarget (scene, target, tint)
 
 function updateEnemyHealthText (scene)
 {
-    scene.enemyHealthText.setText(`${scene.zone.world.enemy}  ${scene.enemyHealth} / ${scene.ENEMY_MAX_HEALTH} PV`);
+    const boss = scene.boss?.config;
+    scene.enemyHealthText.setText(`${boss?.name ?? scene.zone.world.enemy}  ${scene.enemyHealth} / ${boss?.health ?? scene.ENEMY_MAX_HEALTH} PV`);
 }
 
 export function updateEnemy (scene)
@@ -189,9 +224,14 @@ export function updateEnemy (scene)
         return;
     }
 
-    scene.enemyHealthText.setPosition(scene.enemy.x, scene.enemy.y - 52);
+    scene.enemyHealthText.setPosition(scene.enemy.x, scene.enemy.y - (scene.boss ? 105 : 52));
     const horizontalDistance = scene.player.x - scene.enemy.x;
     scene.enemy.setFlipX(horizontalDistance > 0);
+    if (scene.boss)
+    {
+        updateBoss(scene, damagePlayer);
+        return;
+    }
     const absoluteDistance = Math.abs(horizontalDistance);
     const verticalDistance = Math.abs(scene.player.y - scene.enemy.y);
     const enemyGrounded = scene.enemy.body.blocked.down;
@@ -210,9 +250,9 @@ export function updateEnemy (scene)
     if (absoluteDistance <= scene.ENEMY_ATTACK_RANGE &&
         verticalDistance <= 80 &&
         enemyGrounded &&
-        scene.time.now - scene.lastEnemyAttackAt >= scene.ENEMY_ATTACK_COOLDOWN)
+        scene.playTime - scene.lastEnemyAttackAt >= scene.ENEMY_ATTACK_COOLDOWN)
     {
-        scene.lastEnemyAttackAt = scene.time.now;
+        scene.lastEnemyAttackAt = scene.playTime;
         damagePlayer(scene, scene.ENEMY_ATTACK_DAMAGE);
     }
 }

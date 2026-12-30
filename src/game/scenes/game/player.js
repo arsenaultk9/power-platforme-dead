@@ -18,7 +18,7 @@ export function createPlayer (scene)
     scene.player.body.setCollideWorldBounds(true);
     scene.player.body.setMaxVelocity(330, 850);
     scene.player.body.setDragX(900);
-    scene.player.setName('player');
+    scene.player.setName('player').setDepth(4);
     scene.playerHealth = scene.progression.playerHealth;
     scene.playerAlive = true;
     scene.lastPlayerAttackAt = -scene.PLAYER_ATTACK_COOLDOWN;
@@ -35,7 +35,7 @@ export function updatePlayer (scene)
     const { player } = scene;
     const { body } = player;
     const grounded = body.blocked.down && body.velocity.y === 0;
-    const now = scene.time.now;
+    const now = scene.playTime;
     const jumpPressed =
         scene.cursors.up.isDown ||
         scene.keys.jump.isDown ||

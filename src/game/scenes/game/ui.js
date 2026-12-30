@@ -61,7 +61,7 @@ export function createGameHud (scene)
         align: 'left'
     }).setOrigin(0, 0).setScrollFactor(0);
 
-    scene.add.text(1006, 18, 'Clic • Attaque\nÉchap • Menu', {
+    scene.add.text(1006, 18, 'Clic • Attaque\nÉchap • Pause et aide', {
         fontFamily: 'Arial', fontSize: 14, color: '#c7d3df', align: 'right'
     }).setOrigin(1, 0).setScrollFactor(0);
     updateProgressionText(scene);

@@ -3,7 +3,7 @@ import { saveProgression } from '../../progression';
 import { showCombatText } from './ui';
 import { drawLandscape } from './landscape';
 
-const FLOOR = 720;
+export const FLOOR = 720;
 const PORTAL_Y = FLOOR - 60;
 const label = {
     fontFamily: 'Arial', fontSize: 16, fontStyle: 'bold',
@@ -64,15 +64,22 @@ function solid (scene, group, left, top, width, height, color, rim)
     }
 }
 
+export function portalOpen (scene)
+{
+    return scene.progression.cleared && (!scene.zone.arena || scene.progression.bossDefeated);
+}
+
 export function updatePortal (scene)
 {
-    const { cleared, zone } = scene.progression;
+    const { zone } = scene.progression;
+    const cleared = portalOpen(scene);
     const next = ZONES[zone + 1];
     const destination = next?.world === scene.zone.world && next.world.shiftsUniverse
         ? next.theme.name : next?.title ?? 'Fin du parcours';
     const color = cleared ? 0x50ffce : 0xff785c;
     scene.portal.setFillStyle(color, 0.25).setStrokeStyle(6, color);
-    scene.portalLabel.setText(cleared ? `F • ${destination}` : 'Vaincs l’ennemi');
+    scene.portalLabel.setText(cleared ? `F • ${destination}` :
+        scene.progression.cleared ? 'Vaincs le boss' : 'Vaincs l’ennemi');
 }
 
 export function enterPortal (scene)
@@ -82,10 +89,10 @@ export function enterPortal (scene)
         return;
     }
     const progress = scene.progression;
-    if (!progress.cleared || Math.abs(scene.player.x - scene.portal.x) > 55 ||
+    if (!portalOpen(scene) || Math.abs(scene.player.x - scene.portal.x) > 55 ||
         Math.abs(scene.player.y - PORTAL_Y) > 70)
     {
-        showCombatText(scene, progress.cleared ? 'Approche du portail' : 'Vaincs d’abord l’ennemi');
+        showCombatText(scene, portalOpen(scene) ? 'Approche du portail' : scene.portalLabel.text);
         return;
     }
 
@@ -93,10 +100,11 @@ export function enterPortal (scene)
     const finished = progress.zone === ZONES.length - 1;
     progress.zone = finished ? 0 : progress.zone + 1;
     progress.cleared = false;
+    progress.bossDefeated = false;
     saveProgression(progress);
     if (finished)
     {
-        scene.scene.start('MainMenu');
+        scene.scene.start('GameOver', { victory: true });
     }
     else
     {

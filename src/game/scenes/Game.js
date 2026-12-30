@@ -3,7 +3,7 @@ import { createEnemy, updateEnemy } from './game/combat';
 import { setupControls } from './game/controls';
 import { createPlayer, updatePlayer } from './game/player';
 import { createGameHud } from './game/ui';
-import { createWorld } from './game/world';
+import { createWorld, portalOpen } from './game/world';
 import { updateCharacterPower } from './game/powers';
 import { getMaxHealth, getMaxPowerPoints, saveProgression } from '../progression';
 
@@ -28,6 +28,7 @@ export class Game extends Scene
 
     create ()
     {
+        this.playTime = 0;
         this.progression = this.registry.get('progression');
         this.PLAYER_MAX_HEALTH = getMaxHealth(this.progression.level);
         this.POWER_MAX_POINTS = getMaxPowerPoints(this.progression.level);
@@ -35,11 +36,17 @@ export class Game extends Scene
         {
             this.progression.playerHealth = this.PLAYER_MAX_HEALTH;
         }
-        this.events.once('shutdown', () => saveProgression(this.progression));
+        const save = () => saveProgression(this.progression);
+        window.addEventListener('pagehide', save);
+        this.events.once('shutdown', () => {
+            window.removeEventListener('pagehide', save);
+            save();
+        });
 
         createWorld(this);
         createPlayer(this);
-        this.enemyAlive = !this.progression.cleared;
+        this.boss = null;
+        this.enemyAlive = !portalOpen(this);
         if (this.enemyAlive)
         {
             createEnemy(this);
@@ -52,13 +59,14 @@ export class Game extends Scene
         setupControls(this);
     }
 
-    update ()
+    update (time, delta)
     {
         if (!this.playerAlive)
         {
             return;
         }
 
+        this.playTime += delta;
         updatePlayer(this);
         updateEnemy(this);
         updateCharacterPower(this);

@@ -22,10 +22,10 @@ Vite ouvre ensuite le jeu sur `http://localhost:8080` par défaut.
 
 Marie-Pier est disponible au départ. Cliquez sur une carte débloquée ou
 utilisez `1` à `4`, puis cliquez sur
-**Jouer** ou appuyez sur **Entrée**. Utilisez `A/D` ou les flèches gauche/droite
+**Jouer** ou **Reprendre**, ou appuyez sur **Entrée**. Utilisez `A/D` ou les flèches gauche/droite
 pour avancer et `W`, `↑` ou `Espace` pour sauter. Après une chute, le personnage
-réapparaît au départ. `Échap` revient au menu en jeu ; après une défaite,
-cliquez ou appuyez sur **Entrée**.
+réapparaît au départ. `Échap` met le jeu en pause et affiche l’aide.
+Appuyez à nouveau sur `Échap` pour reprendre, ou sur `M` pour revenir au menu.
 
 Pendant la marche au sol, chaque personnage utilise six poses alternant ses
 jambes et balançant ses avant-bras en opposition, générées au chargement à partir
@@ -64,18 +64,25 @@ dans le navigateur avec `localStorage`.
 
 Chaque monde comporte trois zones. Sautez entre les plateformes, battez
 l'ennemi puis placez-vous devant le portail vert et appuyez sur `F`.
-La troisième zone se termine par l'arène du futur boss.
+Dans la troisième zone, battez aussi le boss. Approchez de l’arène, évitez
+la zone rouge au moment de l’impact, puis attaquez pendant l’ouverture verte.
+Le boss est protégé le reste du temps. Chaque victoire sur un boss rapporte
+100 XP en plus des 50 XP de l’ennemi.
 
-| Monde | Ennemi | Décor |
+| Monde | Ennemi | Boss et esquive |
 | --- | --- | --- |
-| 1. Mer | Crabe corail | Fonds marins et récifs |
-| 2. Volcan | Salamandre de braise | Coulées de lave et roche |
-| 3. Espace | Drone orbital | Plateformes étroites en orbite |
-| 4. Multivers | Spectre de faille | Mer, volcan puis espace, reliés par des portails |
+| 1. Mer | Crabe corail | Roi des récifs : sautez au-dessus de l’onde |
+| 2. Volcan | Salamandre de braise | Reine du magma : sortez du geyser, puis sautez à l’onde |
+| 3. Espace | Drone orbital | Sentinelle orbitale : restez au sol sous le laser, esquivez les geysers |
+| 4. Multivers | Spectre de faille | Gardien des failles : sautez hors de la colonne, puis surveillez les autres attaques |
 
-Le jeu sauvegarde la zone et la victoire sur son ennemi. Après une défaite,
-relancez la zone depuis le menu avec toute votre vie. Le dernier portail
-ramène au menu pour refaire le parcours depuis la Mer avec vos acquis.
+Le jeu sauvegarde le personnage, la zone et les victoires, y compris entre
+l’ennemi et le boss. Revenez dans le même navigateur à la même adresse pour
+reprendre au début de la zone. Les combats inachevés recommencent, sans
+répéter les combats déjà gagnés. Après une défaite, cliquez ou appuyez sur
+`Entrée` pour réessayer avec tous vos PV, ou sur `Échap` pour changer de
+personnage au menu. Le dernier portail affiche la victoire. Cliquez ou appuyez
+sur `Entrée` pour revenir au menu et repartir en Mer avec vos acquis.
 
 Pour créer les fichiers de production:
 

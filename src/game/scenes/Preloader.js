@@ -11,7 +11,7 @@ export class Preloader extends Scene
 
     init ()
     {
-        this.add.image(512, 384, 'background');
+        this.add.image(512, 384, 'menu-arena');
         this.add.rectangle(512, 384, 468, 32).setStrokeStyle(1, 0xffffff);
         const bar = this.add.rectangle(280, 384, 4, 28, 0xffffff).setOrigin(0, 0.5);
         this.load.on('progress', (progress) => {

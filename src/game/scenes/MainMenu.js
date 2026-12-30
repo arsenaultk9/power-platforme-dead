@@ -3,7 +3,7 @@ import { CHARACTERS } from '../characters';
 import { createCharacterCards, updateCharacterCards } from './menu/characterCards';
 import { createMenuFooter, createMenuHeader } from './menu/presentation';
 import { createPlayButton } from './menu/playButton';
-import { loadProgression } from '../progression';
+import { loadProgression, saveProgression } from '../progression';
 
 export class MainMenu extends Scene
 {
@@ -21,7 +21,7 @@ export class MainMenu extends Scene
 
         this.characterCards = createCharacterCards(this);
         createPlayButton(this);
-        const savedId = this.registry.get('selectedCharacter');
+        const savedId = this.progression.character;
         const savedCharacter = CHARACTERS.find(({ id }) => id === savedId);
         this.selectCharacter(savedCharacter?.unlockLevel <= this.progression.level ? savedCharacter : CHARACTERS[0]);
         createMenuFooter(this);
@@ -54,7 +54,8 @@ export class MainMenu extends Scene
         this.selectedCharacterId = character.id;
         this.registry.set('selectedCharacter', character.id);
         this.updateCharacterCards();
-        this.playButtonText.setText(`JOUER  •  ${character.name.toUpperCase()}`);
+        const action = this.progression.character ? 'REPRENDRE' : 'JOUER';
+        this.playButtonText.setText(`${action}  •  ${character.name.toUpperCase()}`);
     }
 
     updateCharacterCards ()
@@ -64,6 +65,8 @@ export class MainMenu extends Scene
 
     startGame ()
     {
+        this.progression.character = this.selectedCharacterId;
+        saveProgression(this.progression);
         this.scene.start('Game');
     }
 }

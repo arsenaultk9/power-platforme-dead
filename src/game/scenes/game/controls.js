@@ -38,7 +38,14 @@ export function setupControls (scene)
     });
     scene.events.once('shutdown', () => scene.input.setDefaultCursor('default'));
 
-    scene.input.keyboard.once('keyup-ESC', () => scene.scene.start('MainMenu'));
+    scene.input.keyboard.on('keyup-ESC', () => {
+        if (scene.playerAlive && !scene.transitioning)
+        {
+            crosshair.setVisible(false);
+            scene.scene.pause();
+            scene.scene.launch('Pause');
+        }
+    });
     scene.input.keyboard.on('keydown-F', (event) => {
         if (!event.repeat)
         {
@@ -52,7 +59,7 @@ export function setupControls (scene)
         }
     });
     scene.input.keyboard.on('keydown', (event) => {
-        if (!event.repeat)
+        if (!event.repeat && scene.playerAlive && !scene.transitioning)
         {
             if (event.key.toLowerCase() === 's')
             {

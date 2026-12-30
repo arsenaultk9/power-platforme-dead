@@ -12,4 +12,7 @@ Ajouter un boss à la fin de chaque monde, avec une difficulté croissante.
 4. Définir la victoire, la défaite, les récompenses et le déblocage du monde suivant.
 5. Tester et ajuster la difficulté dans l'ordre des mondes, sans se limiter aux points de vie.
 
-Les attaques et chiffres exacts sont à concevoir après confirmation des règles.
+Règle confirmée : après l’ennemi de la zone 3, sauvegarder puis affronter le
+boss dans la même arène. Annoncer les attaques, réduire la durée des ouvertures
+au fil des mondes et attribuer 100 XP avant de permettre le passage avec `F`.
+Les réglages des boss dans `src/game/worlds.js` restent à équilibrer en jeu.

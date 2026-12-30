@@ -2,6 +2,7 @@ import { ZONES } from './worlds.js';
 
 export const PROGRESSION_STORAGE_KEY = 'power-platforme-dead-progress';
 export const EXPERIENCE_PER_DEFEAT = 50;
+export const EXPERIENCE_PER_BOSS = 100;
 export const XP_THRESHOLDS = [100, 250, 450, 700];
 export const HEALTH_POTION_RESTORE = 40;
 export const POWER_POTION_RESTORE = 50;
@@ -12,6 +13,8 @@ export function getDefaultProgression ()
     return {
         zone: 0,
         cleared: false,
+        bossDefeated: false,
+        character: null,
         level: 1,
         experience: 0,
         playerHealth: 100,
@@ -134,7 +137,10 @@ export function normalizeProgression (progression)
     const maxPower = getMaxPowerPoints(level);
     return {
         zone: validZone ? progression.zone : 0,
+        character: typeof progression.character === 'string' ? progression.character : null,
         cleared: validZone && progression.cleared === true,
+        bossDefeated: validZone && ZONES[progression.zone].arena && progression.cleared === true &&
+            progression.bossDefeated === true,
         level,
         experience: clampInteger(progression.experience, 0, Number.MAX_SAFE_INTEGER),
         playerHealth: clampInteger(progression.playerHealth, 0, maxHealth, maxHealth),

@@ -3,10 +3,22 @@ import { showCombatText } from './ui';
 import { saveProgression } from '../../progression';
 
 const POWERS = {
-    anthony: { cost: 25, cooldown: 8000, duration: 3000, start: createShield, update: updateShield },
-    kevin: { cost: 25, cooldown: 8000, duration: 4000, start: startFlame, update: updateFlame },
-    'marie-pierre': { cost: 35, cooldown: 12000, duration: 5000, start: createClones, update: updateClones },
-    'marc-antoine': { cost: 30, cooldown: 7000, duration: 0, start: blackFlash }
+    anthony: {
+        cost: 25, cooldown: 8000, duration: 3000, start: createShield, update: updateShield,
+        help: 'Un bouclier bloque les coups et lance des éclairs pendant 3 s.'
+    },
+    kevin: {
+        cost: 25, cooldown: 8000, duration: 4000, start: startFlame, update: updateFlame,
+        help: 'Vise puis reste à proximité : les flammes brûlent devant toi pendant 4 s.'
+    },
+    'marie-pierre': {
+        cost: 35, cooldown: 12000, duration: 5000, start: createClones, update: updateClones,
+        help: 'Trois clones poursuivent et frappent la cible pendant 5 s.'
+    },
+    'marc-antoine': {
+        cost: 30, cooldown: 7000, duration: 0, start: blackFlash,
+        help: 'Vise du côté de la cible pour infliger 40 dégâts instantanés.'
+    }
 };
 
 export function initializeCharacterPower (scene)
@@ -18,13 +30,13 @@ export function initializeCharacterPower (scene)
     scene.powerCooldownUntil = 0;
     scene.powerActiveUntil = 0;
     scene.powerObjects = [];
-    scene.lastPowerPointsAt = scene.time.now;
-    scene.lastPowerSaveAt = scene.time.now;
+    scene.lastPowerPointsAt = scene.playTime;
+    scene.lastPowerSaveAt = scene.playTime;
 }
 
 export function updateCharacterPower (scene)
 {
-    const now = scene.time.now;
+    const now = scene.playTime;
     const elapsed = now - scene.lastPowerPointsAt;
     scene.lastPowerPointsAt = now;
     scene.powerPoints = Math.min(scene.powerPointsMax, scene.powerPoints + elapsed * 4 / 1000);
@@ -60,7 +72,13 @@ export function performCharacterPower (scene, pointer)
         return;
     }
 
-    const now = scene.time.now;
+    if (scene.boss?.phase === 'waiting' ||
+        (scene.boss?.phase === 'warning' && !scene.power.duration))
+    {
+        showCombatText(scene, 'Attends l’ouverture du boss');
+        return;
+    }
+    const now = scene.playTime;
     const { cost, cooldown, duration, start } = scene.power;
     if (now < scene.powerCooldownUntil)
     {
@@ -99,7 +117,7 @@ function createShield (scene)
             .setDepth(85);
         scene.powerObjects.push(ring);
     }
-    scene.nextLightningAt = scene.time.now;
+    scene.nextLightningAt = scene.playTime;
     strikeLightning(scene);
     if (scene.enemyAlive)
     {

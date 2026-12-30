@@ -1,7 +1,6 @@
 # Plan de réalisation du jeu
 
-Ce plan sert à construire le jeu par petites étapes jouables. Il ne contient pas
-encore le code du jeu.
+Ce plan accompagne le jeu par petites étapes jouables.
 
 ## Choix confirmés
 
@@ -14,8 +13,14 @@ encore le code du jeu.
   à activer le pouvoir fixe. Le tir provisoire a été remplacé par le combat.
 - Ordre : Mer → Volcan → Espace → Multivers. Chaque monde compte trois zones.
   Il faut vaincre l'ennemi de la zone avant de passer au portail suivant.
+- Après l’ennemi de la troisième zone, un boss apparaît dans la même arène.
+  Ses attaques sont annoncées et ses ouvertures raccourcissent de monde en monde.
+  Sa défaite rapporte 100 XP et ouvre le portail (`F`).
 - Dans le Multivers, le joueur change d'univers avec une touche devant le portail (`F` dans le prototype).
-- La progression est sauvegardée automatiquement.
+- La progression est sauvegardée automatiquement, notamment entre l’ennemi
+  et le boss. `Échap` ouvre la pause avec reprise ou retour au menu.
+- Après une défaite, on peut réessayer avec tous les PV. Après le dernier
+  portail, l’écran de victoire mène au menu pour repartir en Mer avec les acquis.
 
 ## Personnages
 
@@ -55,7 +60,7 @@ provisoire par les designs validés avant d'ajouter le combat.
 - Règles de combat, d'expérience, de potions et de difficulté.
 - Détails d'apparence supplémentaires de Kevin et Marie-Pierre non précisés.
 - Comment représenter la supériorité d'Anthony dans les statistiques et les pouvoirs.
-- Moments où la sauvegarde automatique est effectuée.
+- Autres points de sauvegarde éventuels.
 - Noms et ressources originales pour les pouvoirs inspirés d'œuvres existantes.
 
 Les éléments non confirmés sont des propositions, pas des décisions définitives.

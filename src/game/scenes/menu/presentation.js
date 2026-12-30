@@ -10,7 +10,7 @@ const labelStyle = {
 
 export function createMenuHeader (scene)
 {
-    scene.add.text(44, 38, 'P P D  /  PROTOTYPE', labelStyle);
+    scene.add.text(44, 38, 'P P D  /  4 MONDES', labelStyle);
     scene.add.text(980, 38, 'SOLO  •  PLATEFORME', labelStyle).setOrigin(1, 0);
 
     scene.add.text(512, 84, 'POWER PLATFORME', {
@@ -45,7 +45,7 @@ export function createMenuHeader (scene)
 
 export function createMenuFooter (scene)
 {
-    scene.add.text(512, 705, '1–4 POUR CHOISIR  •  ENTRÉE POUR JOUER', {
+    scene.add.text(512, 705, '1–4 POUR CHOISIR  •  ENTRÉE POUR JOUER  •  ÉCHAP EN JEU POUR LES COMMANDES', {
         ...labelStyle,
         fontSize: 11,
         color: '#c4cbd7',
