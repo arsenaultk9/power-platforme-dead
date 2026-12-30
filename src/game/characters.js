@@ -13,7 +13,7 @@ export const CHARACTERS = [
     },
     {
         id: 'marie-pierre',
-        name: 'Marie-Pierre',
+        name: 'Marie-Pier',
         power: "Clones d'eau capables d'attaquer",
         trait: 'Cheveux blonds'
     },
