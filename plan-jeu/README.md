@@ -9,9 +9,10 @@ encore le code du jeu.
 - Exécution du jeu dans un navigateur sur PC.
 - Jeu solo de plateforme en 2D, vu de côté.
 - Le joueur choisit un des quatre personnages ; chacun possède son propre pouvoir.
-- La souris sert à viser et le clic gauche à activer le pouvoir du personnage.
-  Le prototype utilise pour l'instant un tir purement visuel, sans dégâts.
-  Ce tir disparaît au contact du sol, d'une plateforme ou d'un obstacle.
+- Les quatre personnages sont accessibles dans le prototype jusqu'à la mise en
+  place de la progression. Les déblocages du tableau concernent le jeu avec progression.
+- La souris sert à viser, le clic gauche à attaquer au corps à corps et `E`
+  à activer le pouvoir fixe. Le tir provisoire a été remplacé par le combat.
 - Le dernier monde se déroule entre plusieurs univers.
 - La progression est sauvegardée automatiquement.
 
@@ -22,7 +23,7 @@ encore le code du jeu.
 | Marie-Pier | Femme blonde dans la trentaine. | Clones d'eau capables d'attaquer | Disponible dès le début |
 | Marc-Antoine | Cheveux blonds courts et cache-cou. | Black Flash | Après le niveau 2 |
 | Kevin | Musicien dans la trentaine aux cheveux longs. | Flamme éternelle | Après le niveau 3 |
-| Anthony | Enfant de 12 ans aux cheveux dorés ; un oeil caché par un bandeau, l'autre bleu vif et perçant ; tenue de ninja originale inspirée du style de Gojo ; le plus puissant des quatre. | Infinite | Après le niveau 4 |
+| Anthony | Enfant de 12 ans aux cheveux dorés ; un oeil caché par un bandeau, l'autre bleu vif et perçant ; tenue de ninja originale inspirée du style de Gojo ; le plus puissant des quatre. | Infinite : bulle protectrice et éclairs bleus automatiques | Après le niveau 4 |
 
 La direction artistique confirmée pour les personnages est le pixel art de
 qualité SNES, avec des couleurs de vêtements bien contrastées entre eux. Les

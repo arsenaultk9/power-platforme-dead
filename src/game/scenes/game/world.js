@@ -1,7 +1,7 @@
 export function createWorld (scene)
 {
     scene.cameras.main.setBackgroundColor(0x18244a);
-    scene.physics.world.setBounds(0, 0, 2200, 768);
+    scene.physics.world.setBounds(0, 0, 2200, 768, true, true, true, false);
     scene.cameras.main.setBounds(0, 0, 2200, 768);
 
     scene.add.rectangle(1100, 384, 2200, 768, 0x18244a);

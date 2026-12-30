@@ -1,46 +1,51 @@
+import { aimDirection, damageEnemy } from './combat';
 import { showCombatText } from './ui';
 
-const POWER_COLORS = {
-    'marie-pierre': 0x69d7f0,
-    'marc-antoine': 0xe9a8ff,
-    kevin: 0xff7b52,
-    anthony: 0x82cfff
+const POWERS = {
+    anthony: { cost: 25, cooldown: 8000, duration: 3000, start: createShield, update: updateShield },
+    kevin: { cost: 25, cooldown: 8000, duration: 4000, start: startFlame, update: updateFlame },
+    'marie-pierre': { cost: 35, cooldown: 12000, duration: 5000, start: createClones, update: updateClones },
+    'marc-antoine': { cost: 30, cooldown: 7000, duration: 0, start: blackFlash }
 };
 
 export function initializeCharacterPower (scene)
 {
-    scene.powerPoints = 100;
+    scene.power = POWERS[scene.character.id];
+    scene.powerName = (scene.character.powerLabel ?? scene.character.power).toUpperCase();
     scene.powerPointsMax = 100;
+    scene.powerPoints = scene.powerPointsMax;
     scene.powerCooldownUntil = 0;
     scene.powerActiveUntil = 0;
-    scene.kevinFlameUntil = 0;
-    scene.kevinFlameLastHitAt = 0;
-    scene.marieClones = [];
-    scene.marieClonesUntil = 0;
-    scene.marcFlashCharge = 0;
-    scene.marcLastStrikeAt = 0;
-    scene.playerShieldUntil = 0;
-    scene.infiniteShieldObjects = [];
-    scene.kevinFlameVisualAt = 0;
+    scene.powerObjects = [];
     scene.lastPowerPointsAt = scene.time.now;
 }
 
-export function updateCharacterPower (scene, damageEnemy)
+export function updateCharacterPower (scene)
 {
     const now = scene.time.now;
-
-    scene.powerPoints = Math.min(scene.powerPointsMax,
-        scene.powerPoints + (now - scene.lastPowerPointsAt) / 1000 * 4);
+    const elapsed = now - scene.lastPowerPointsAt;
     scene.lastPowerPointsAt = now;
+    scene.powerPoints = Math.min(scene.powerPointsMax, scene.powerPoints + elapsed * 4 / 1000);
 
-    updateKevinFlame(scene, damageEnemy);
-    updateMarieClones(scene, damageEnemy);
-    updateMarcCharge(scene);
-    updateInfiniteShield(scene);
-    updatePowerHud(scene);
+    if (scene.playerAlive && now < scene.powerActiveUntil)
+    {
+        scene.power.update(scene, now, elapsed);
+    }
+    else if (scene.powerActiveUntil)
+    {
+        scene.powerObjects.forEach((object) => object.destroy());
+        scene.powerObjects = [];
+        scene.powerActiveUntil = 0;
+    }
+
+    const remaining = scene.powerCooldownUntil - now;
+    const cooldown = remaining > 0 ? ` • recharge ${(Math.ceil(remaining / 100) / 10).toFixed(1)} s` : '';
+    scene.powerText.setText(
+        `E • ${scene.powerName}  ${Math.floor(scene.powerPoints)} / ${scene.powerPointsMax} PP${cooldown}`
+    );
 }
 
-export function performCharacterPower (scene, pointer, damageEnemy)
+export function performCharacterPower (scene, pointer)
 {
     if (!scene.playerAlive || !scene.enemyAlive)
     {
@@ -48,252 +53,155 @@ export function performCharacterPower (scene, pointer, damageEnemy)
     }
 
     const now = scene.time.now;
+    const { cost, cooldown, duration, start } = scene.power;
     if (now < scene.powerCooldownUntil)
     {
         showCombatText(scene, 'Pouvoir en recharge');
         return;
     }
-
-    const characterId = scene.registry.get('selectedCharacter');
-
-    if (characterId === 'anthony')
-    {
-        activateInfinite(scene, now);
-    }
-    else if (characterId === 'kevin')
-    {
-        activateKevinFlame(scene, pointer, now);
-    }
-    else if (characterId === 'marie-pierre')
-    {
-        activateMarieClones(scene, now);
-    }
-    else if (characterId === 'marc-antoine')
-    {
-        activateMarcFlash(scene, now, damageEnemy);
-    }
-}
-
-function spendPower (scene, cost)
-{
     if (scene.powerPoints < cost)
     {
         showCombatText(scene, 'Points de pouvoir insuffisants');
-        return false;
+        return;
+    }
+
+    const direction = aimDirection(scene, pointer);
+    if (scene.character.id === 'marc-antoine' && (scene.enemy.x - scene.player.x) * direction < 0)
+    {
+        showCombatText(scene, 'Vise en direction de l’ennemi');
+        return;
     }
 
     scene.powerPoints -= cost;
-    return true;
+    scene.powerCooldownUntil = now + cooldown;
+    scene.powerActiveUntil = duration ? now + duration : 0;
+    scene.powerDirection = direction;
+    scene.player.setFlipX(direction < 0);
+    start(scene);
 }
 
-function activateInfinite (scene, now)
+function createShield (scene)
 {
-    if (!spendPower(scene, 25))
+    for (const radius of [46, 54])
     {
-        return;
+        const ring = scene.add.circle(scene.player.x, scene.player.y, radius, scene.character.color, 0.1)
+            .setStrokeStyle(radius === 46 ? 3 : 1, radius === 46 ? 0xffffff : scene.character.color)
+            .setDepth(85);
+        scene.powerObjects.push(ring);
     }
-
-    scene.playerShieldUntil = now + 3000;
-    scene.powerActiveUntil = scene.playerShieldUntil;
-    scene.powerCooldownUntil = now + 8000;
-
-    for (let index = 0; index < 2; index++)
+    scene.nextLightningAt = scene.time.now;
+    strikeLightning(scene);
+    if (scene.enemyAlive)
     {
-        const shield = scene.add.circle(scene.player.x, scene.player.y,
-            46 + index * 18, 0x82cfff, index === 0 ? 0.12 : 0.06);
-        shield.setDepth(85);
-        shield.setStrokeStyle(index === 0 ? 4 : 2, 0xffffff, index === 0 ? 0.9 : 0.7);
-        scene.infiniteShieldObjects.push(shield);
-        scene.tweens.add({
-            targets: shield,
-            alpha: 0,
-            scaleX: 1.25,
-            scaleY: 1.25,
-            duration: 3000,
-            onComplete: () => shield.destroy()
-        });
+        showCombatText(scene, 'INFINITE • 3 secondes');
     }
-
-    showCombatText(scene, 'INFINITE • 3 secondes');
 }
 
-function updateInfiniteShield (scene)
+function updateShield (scene, now)
 {
-    scene.infiniteShieldObjects.forEach((shield) => {
-        if (shield.active)
-        {
-            shield.setPosition(scene.player.x, scene.player.y);
-        }
+    const remaining = scene.powerActiveUntil - now;
+    scene.powerObjects.forEach((ring, index) => {
+        ring.setPosition(scene.player.x, scene.player.y);
+        ring.setScale(1 + 0.045 * Math.sin(remaining / 110 + index * Math.PI));
+        ring.setAlpha(Math.min(1, remaining / 250));
     });
 
-    if (scene.playerShieldUntil > 0 && scene.time.now > scene.playerShieldUntil)
+    if (scene.enemyAlive && now >= scene.nextLightningAt)
     {
-        scene.playerShieldUntil = 0;
-        scene.infiniteShieldObjects.forEach((shield) => {
-            if (shield.active)
-            {
-                shield.destroy();
-            }
-        });
-        scene.infiniteShieldObjects = [];
+        strikeLightning(scene);
     }
 }
 
-function activateKevinFlame (scene, pointer, now)
+function strikeLightning (scene)
 {
-    if (!spendPower(scene, 25))
-    {
-        return;
-    }
+    scene.nextLightningAt += 1000;
+    const { player, enemy } = scene;
+    const dx = enemy.x - player.x;
+    const dy = enemy.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    const bolt = scene.add.graphics().setDepth(86).setPosition(player.x, player.y);
+    bolt.setRotation(Math.atan2(dy, dx));
 
-    const target = pointer.positionToCamera(scene.cameras.main);
-    const dx = target.x - scene.player.x;
-    scene.kevinFlameDirection = dx >= 0 ? 1 : -1;
-    scene.player.setFlipX(scene.kevinFlameDirection < 0);
-    scene.kevinFlameUntil = now + 4000;
-    scene.kevinFlameLastHitAt = 0;
-    scene.powerActiveUntil = scene.kevinFlameUntil;
-    scene.powerCooldownUntil = now + 8000;
+    const start = Math.min(46, distance / 2);
+    const segments = Math.max(3, Math.ceil((distance - start) / 24));
+    const points = [{ x: start, y: 0 }];
+    for (let i = 1; i < segments; i++)
+    {
+        const x = start + (distance - start) * i / segments;
+        const y = (i % 2 ? 1 : -1) * (4 + Math.random() * 10);
+        points.push({ x, y });
+        if (i % 3 === 1)
+        {
+            bolt.lineStyle(2, 0x58dcff).lineBetween(x, y, x + 16, y * 2.5);
+        }
+    }
+    points.push({ x: distance, y: 0 });
+    bolt.lineStyle(14, 0x145bff, 0.35).strokePoints(points);
+    bolt.lineStyle(6, 0x009dff).strokePoints(points);
+    bolt.lineStyle(2, 0xe0ffff).strokePoints(points);
+    bolt.fillStyle(0x38cfff, 0.5).fillCircle(distance, 0, 16);
+    bolt.fillStyle(0xffffff).fillCircle(distance, 0, 6);
+    scene.tweens.add({
+        targets: bolt, alpha: 0, duration: 240, ease: 'Quad.In',
+        onComplete: () => bolt.destroy()
+    });
+    damageEnemy(scene, 20);
+}
+
+function startFlame (scene)
+{
+    scene.nextFlameHit = 0;
+    scene.powerObjects.push(scene.add.graphics().setDepth(82));
     showCombatText(scene, 'FLAMME ÉTERNELLE • 4 secondes');
 }
 
-function updateKevinFlame (scene, damageEnemy)
+function updateFlame (scene, now)
 {
-    if (!scene.kevinFlameUntil || scene.time.now >= scene.kevinFlameUntil)
+    const [trail] = scene.powerObjects;
+    const range = 170;
+    trail.clear().setPosition(scene.player.x, scene.player.y).setScale(scene.powerDirection, 1);
+    for (let index = 0; index < 14; index++)
     {
-        scene.kevinFlameUntil = 0;
-        return;
+        const phase = (now / 550 + index / 14) % 1;
+        const x = 18 + phase * (range - 18);
+        const y = Math.sin(phase * 12 + now / 115) * 6 - phase * 12;
+        const size = 4 + Math.sin(phase * Math.PI) * 10;
+        trail.fillStyle(0xff572e, 1 - phase * 0.7).fillTriangle(x - size, y + size, x + size, y + size, x + 6, y - size * 1.8);
+        trail.fillStyle(0xffdf70, 1 - phase).fillCircle(x, y + 3, size * 0.65);
     }
 
-    const direction = scene.kevinFlameDirection ?? 1;
-
-    if (scene.time.now - scene.kevinFlameVisualAt >= 140)
+    const dx = (scene.enemy.x - scene.player.x) * scene.powerDirection;
+    if (scene.enemyAlive && now >= scene.nextFlameHit && dx >= 0 && dx <= range &&
+        Math.abs(scene.enemy.y - scene.player.y) <= 90)
     {
-        scene.kevinFlameVisualAt = scene.time.now;
-        const flame = scene.add.circle(
-            scene.player.x + direction * 24,
-            scene.player.y - 8,
-            14,
-            0xff7b52,
-            0.85
-        ).setDepth(82);
-        flame.setStrokeStyle(3, 0xffd27a);
-
-        scene.tweens.add({
-            targets: flame,
-            x: scene.player.x + direction * 92,
-            y: scene.player.y - 18,
-            alpha: 0,
-            scaleX: 2,
-            scaleY: 2,
-            duration: 650,
-            onComplete: () => flame.destroy()
-        });
-    }
-
-    if (scene.time.now - scene.kevinFlameLastHitAt >= 400 &&
-        scene.enemyAlive)
-    {
-        const dx = (scene.enemy.x - scene.player.x) * direction;
-        const verticalDistance = Math.abs(scene.enemy.y - scene.player.y);
-        if (dx >= 0 && dx <= 170 && verticalDistance <= 90)
-        {
-            scene.kevinFlameLastHitAt = scene.time.now;
-            damageEnemy(scene, 10);
-        }
+        scene.nextFlameHit = now + 400;
+        damageEnemy(scene, 10);
     }
 }
 
-function activateMarieClones (scene, now)
+function createClones (scene)
 {
-    if (!spendPower(scene, 35))
+    for (let index = -1; index <= 1; index++)
     {
-        return;
+        const clone = scene.add.graphics().setDepth(79);
+        clone.setPosition(scene.player.x + index * 24, scene.player.y - 8);
+        clone.fillStyle(0x17465b, 0.8).fillEllipse(0, 0, 28, 42);
+        clone.lineStyle(2, scene.character.color).strokeEllipse(0, 0, 28, 42);
+        clone.fillStyle(0x102338).fillEllipse(0, 7, 16, 24).fillCircle(0, -9, 9);
+        clone.fillTriangle(-7, -12, -10, -23, -2, -16);
+        clone.fillTriangle(7, -12, 10, -23, 2, -16);
+        clone.fillStyle(0xff4d6d).fillCircle(-3, -10, 2).fillCircle(3, -10, 2);
+        clone.nextHit = 0;
+        scene.powerObjects.push(clone);
     }
-
-    scene.marieClones.forEach((clone) => {
-        if (clone.active)
-        {
-            clone.destroy();
-        }
-    });
-    scene.marieClones = [];
-
-    for (let index = 0; index < 3; index++)
-    {
-        const clone = scene.add.container(
-            scene.player.x - 22 + index * 22,
-            scene.player.y - 8
-        ).setDepth(79);
-        clone.setSize(24, 44);
-
-        const aura = scene.add.ellipse(0, 2, 28, 42, 0x17465b, 0.82);
-        aura.setStrokeStyle(2, 0x69d7f0, 0.95);
-
-        const body = scene.add.ellipse(0, 8, 16, 26, 0x1d5f78, 0.95);
-        body.setStrokeStyle(1, 0x9ef2ff);
-
-        const head = scene.add.ellipse(0, -10, 14, 14, 0x89a9c0, 1);
-        head.setStrokeStyle(2, 0x132634);
-
-        const hair = scene.add.graphics();
-        hair.fillStyle(0x2a1d28, 1);
-        hair.fillTriangle(-7, -16, 7, -16, 2, -5);
-        hair.fillStyle(0x6c435f, 1);
-        hair.fillTriangle(-7, -14, -12, -4, -4, -7);
-        hair.fillTriangle(7, -14, 12, -4, 4, -7);
-
-        const eyes = scene.add.graphics();
-        eyes.fillStyle(0xff4d6d, 1);
-        eyes.fillCircle(-3, -10, 1.7);
-        eyes.fillCircle(3, -10, 1.7);
-
-        const horns = scene.add.graphics();
-        horns.fillStyle(0x132634, 1);
-        horns.fillTriangle(-6, -17, -10, -23, -2, -18);
-        horns.fillTriangle(6, -17, 10, -23, 2, -18);
-
-        clone.add([aura, body, head, hair, eyes, horns]);
-        clone.lastAttackAt = -700;
-        scene.physics.add.existing(clone);
-        clone.body.setAllowGravity(false);
-        clone.body.setMaxVelocity(180, 180);
-        clone.body.setSize(24, 44);
-        scene.marieClones.push(clone);
-
-        scene.tweens.add({
-            targets: clone,
-            y: clone.y - 4,
-            duration: 420 + index * 80,
-            yoyo: true,
-            repeat: -1,
-            ease: 'Sine.InOut'
-        });
-    }
-
-    scene.marieClonesUntil = now + 5000;
-    scene.powerActiveUntil = scene.marieClonesUntil;
-    scene.powerCooldownUntil = now + 12000;
     showCombatText(scene, '3 CLONES D’EAU • 5 secondes');
 }
 
-function updateMarieClones (scene, damageEnemy)
+function updateClones (scene, now, elapsed)
 {
-    if (scene.marieClonesUntil && scene.time.now >= scene.marieClonesUntil)
-    {
-        scene.marieClones.forEach((clone) => {
-            if (clone.active)
-            {
-                clone.destroy();
-            }
-        });
-        scene.marieClones = [];
-        scene.marieClonesUntil = 0;
-        return;
-    }
-
-    scene.marieClones.forEach((clone) => {
-        if (!clone.active || !scene.enemyAlive)
+    scene.powerObjects.forEach((clone, index) => {
+        clone.setAlpha(Math.min(1, (scene.powerActiveUntil - now) / 250));
+        if (!scene.enemyAlive)
         {
             return;
         }
@@ -301,82 +209,43 @@ function updateMarieClones (scene, damageEnemy)
         const dx = scene.enemy.x - clone.x;
         const dy = scene.enemy.y - clone.y;
         const distance = Math.hypot(dx, dy);
+        if (distance <= 36 && now >= clone.nextHit)
+        {
+            clone.nextHit = now + 700;
+            damageEnemy(scene, 10);
+        }
 
-        if (distance > 36)
-        {
-            clone.body.setVelocity(dx / Math.max(distance, 1) * 170,
-                dy / Math.max(distance, 1) * 170);
-        }
-        else
-        {
-            clone.body.setVelocity(0, 0);
-            if (scene.time.now - clone.lastAttackAt >= 700)
-            {
-                clone.lastAttackAt = scene.time.now;
-                damageEnemy(scene, 10);
-            }
-        }
+        const side = scene.player.x <= scene.enemy.x ? -1 : 1;
+        const offset = (index - 1) * 22;
+        const lunging = clone.nextHit > 0 && now > clone.nextHit - 130;
+        const targetX = dx + side * (lunging ? 6 : 23);
+        const targetY = dy + offset + 3 * Math.sin(now / 140 + index);
+        const step = Math.min(1, elapsed * 0.17 / Math.max(1, Math.hypot(targetX, targetY)));
+        clone.x += targetX * step;
+        clone.y += targetY * step;
     });
 }
 
-function activateMarcFlash (scene, now, damageEnemy)
+function blackFlash (scene)
 {
-    if (!spendPower(scene, 30))
+    const flash = scene.add.graphics().setDepth(84).setPosition(scene.enemy.x, scene.enemy.y);
+    flash.fillStyle(0x120c21).fillCircle(0, 0, 28);
+    flash.lineStyle(3, scene.character.color).strokeCircle(0, 0, 30);
+    for (let index = 0; index < 8; index++)
     {
-        return;
+        const angle = index * Math.PI / 4;
+        const x = Math.cos(angle);
+        const y = Math.sin(angle);
+        flash.fillStyle(index % 2 ? 0xffffff : scene.character.color);
+        flash.fillTriangle(-y * 6, x * 6, y * 6, -x * 6, x * 48, y * 48);
     }
-
-    scene.marcFlashCharge = 0;
-    scene.marcLastStrikeAt = now;
-    scene.powerCooldownUntil = now + 7000;
-    const flash = scene.add.circle(scene.enemy.x, scene.enemy.y, 42,
-        0xe9a8ff, 0.7);
-    flash.setDepth(84);
-    flash.setStrokeStyle(8, 0xffffff);
     scene.tweens.add({
-        targets: flash,
-        alpha: 0,
-        scaleX: 2,
-        scaleY: 2,
-        duration: 360,
+        targets: flash, alpha: 0, scale: 1.6, angle: 25, duration: 360,
         onComplete: () => flash.destroy()
     });
     damageEnemy(scene, 40);
-    showCombatText(scene, 'BLACK FLASH • 40 dégâts');
-}
-
-function updateMarcCharge (scene)
-{
-    if (scene.marcFlashCharge > 0 &&
-        scene.time.now - scene.marcLastStrikeAt > 1800)
+    if (scene.enemyAlive)
     {
-        scene.marcFlashCharge = 0;
+        showCombatText(scene, 'BLACK FLASH • 40 dégâts');
     }
-}
-
-function updatePowerHud (scene)
-{
-    if (!scene.powerText)
-    {
-        return;
-    }
-
-    const characterId = scene.registry.get('selectedCharacter');
-    const names = {
-        'marie-pierre': 'CLONES D’EAU',
-        'marc-antoine': 'BLACK FLASH',
-        kevin: 'FLAMME ÉTERNELLE',
-        anthony: 'INFINITE'
-    };
-
-    const remaining = Math.max(0, scene.powerCooldownUntil - scene.time.now);
-    const cooldownText = remaining > 0
-        ? ` • recharge ${(remaining / 1000).toFixed(1)} s`
-        : '';
-    scene.powerText.setText(
-        `E • ${names[characterId] ?? 'POUVOIR'}  ${Math.floor(scene.powerPoints)} / ${scene.powerPointsMax} PP${cooldownText}`
-    );
-    scene.powerText.setColor(characterId && POWER_COLORS[characterId]
-        ? `#${POWER_COLORS[characterId].toString(16).padStart(6, '0')}`
-        : '#ffffff');
 }

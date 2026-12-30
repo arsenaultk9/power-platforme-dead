@@ -9,20 +9,22 @@ export class GameOver extends Scene
 
     create ()
     {
-        this.cameras.main.setBackgroundColor(0xff0000);
+        this.add.image(512, 384, 'menu-arena');
+        this.add.rectangle(512, 384, 1024, 768, 0x090c14, 0.75);
 
-        this.add.image(512, 384, 'background').setAlpha(0.5);
-
-        this.add.text(512, 384, 'Game Over', {
+        const title = this.add.text(512, 348, 'Game Over', {
             fontFamily: 'Arial Black', fontSize: 64, color: '#ffffff',
             stroke: '#000000', strokeThickness: 8,
             align: 'center'
         }).setOrigin(0.5);
 
-        this.input.once('pointerdown', () => {
+        this.tweens.add({ targets: title, y: 330, alpha: { from: 0, to: 1 }, duration: 350, ease: 'Cubic.Out' });
+        this.add.text(512, 424, 'Clic ou Entrée pour revenir au menu', {
+            fontFamily: 'Arial', fontSize: 20, color: '#c7d3df'
+        }).setOrigin(0.5);
 
-            this.scene.start('MainMenu');
-
-        });
+        const returnToMenu = () => this.scene.start('MainMenu');
+        this.input.once('pointerdown', returnToMenu);
+        this.input.keyboard.once('keydown-ENTER', returnToMenu);
     }
 }

@@ -17,31 +17,11 @@ export class MainMenu extends Scene
         createMenuHeader(this);
 
         this.characterCards = createCharacterCards(this);
-        this.selectInitialCharacter();
-        this.updateCharacterCards();
-
         createPlayButton(this);
-        this.updatePlayButton();
+        const savedId = this.registry.get('selectedCharacter');
+        this.selectCharacter(CHARACTERS.find(({ id }) => id === savedId) ?? CHARACTERS[0]);
         createMenuFooter(this);
         this.setupKeyboardInput();
-    }
-
-    selectInitialCharacter ()
-    {
-        const unlockedCharacters = CHARACTERS.filter((character) =>
-            character.unlockLevel <= this.getHighestCompletedLevel());
-        const savedCharacterId = this.registry.get('selectedCharacter');
-        const savedCharacter = unlockedCharacters.find(({ id }) => id === savedCharacterId);
-        this.selectedCharacterId = savedCharacter?.id ?? unlockedCharacters[0]?.id ?? null;
-
-        if (this.selectedCharacterId)
-        {
-            this.registry.set('selectedCharacter', this.selectedCharacterId);
-        }
-        else
-        {
-            this.registry.remove('selectedCharacter');
-        }
     }
 
     setupKeyboardInput ()
@@ -51,12 +31,7 @@ export class MainMenu extends Scene
 
             if (characterIndex >= 0 && characterIndex < CHARACTERS.length)
             {
-                const character = CHARACTERS[characterIndex];
-
-                if (this.isCharacterUnlocked(character))
-                {
-                    this.selectCharacter(character.id);
-                }
+                this.selectCharacter(CHARACTERS[characterIndex]);
             }
             else if (event.key === 'Enter')
             {
@@ -65,19 +40,12 @@ export class MainMenu extends Scene
         });
     }
 
-    selectCharacter (characterId)
+    selectCharacter (character)
     {
-        const character = CHARACTERS.find(({ id }) => id === characterId);
-
-        if (!character || !this.isCharacterUnlocked(character))
-        {
-            return;
-        }
-
-        this.selectedCharacterId = characterId;
-        this.registry.set('selectedCharacter', characterId);
+        this.selectedCharacterId = character.id;
+        this.registry.set('selectedCharacter', character.id);
         this.updateCharacterCards();
-        this.updatePlayButton();
+        this.playButtonText.setText(`JOUER  •  ${character.name.toUpperCase()}`);
     }
 
     updateCharacterCards ()
@@ -85,43 +53,8 @@ export class MainMenu extends Scene
         updateCharacterCards(this, this.characterCards);
     }
 
-    getHighestCompletedLevel ()
-    {
-        try
-        {
-            return Number.parseInt(localStorage.getItem('highestCompletedLevel') ?? '0', 10) || 0;
-        }
-        catch
-        {
-            return 0;
-        }
-    }
-
-    isCharacterUnlocked (character)
-    {
-        return this.getHighestCompletedLevel() >= character.unlockLevel;
-    }
-
-    updatePlayButton ()
-    {
-        const character = CHARACTERS.find(({ id }) => id === this.selectedCharacterId);
-
-        if (!character || !this.isCharacterUnlocked(character))
-        {
-            this.playButtonText.setText('AUCUN PERSONNAGE DÉVERROUILLÉ');
-            return;
-        }
-
-        this.playButtonText.setText(`JOUER  •  ${character.name.toUpperCase()}`);
-    }
-
     startGame ()
     {
-        const character = CHARACTERS.find(({ id }) => id === this.selectedCharacterId);
-
-        if (character && this.isCharacterUnlocked(character))
-        {
-            this.scene.start('Game');
-        }
+        this.scene.start('Game');
     }
 }

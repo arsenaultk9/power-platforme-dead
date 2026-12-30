@@ -3,12 +3,6 @@ import { CHARACTERS } from '../../characters';
 const CARD_WIDTH = 200;
 const CARD_HEIGHT = 330;
 const CARD_GAP = 16;
-const AURA_COLORS = {
-    anthony: 0x82cfff,
-    kevin: 0xff7b52,
-    'marie-pierre': 0x69d7f0,
-    'marc-antoine': 0xe9a8ff
-};
 
 export function createCharacterCards (scene)
 {
@@ -24,19 +18,17 @@ export function createCharacterCards (scene)
 
         const aura = scene.add.graphics();
         aura.setPosition(centerX, 345);
-        aura.setData('color', AURA_COLORS[character.id]);
+        aura.setData('color', character.color);
         drawCharacterAura(aura, false);
 
         const characterImage = scene.add.image(centerX, 345, `character-${character.id}`).setScale(2);
-        const unlocked = scene.isCharacterUnlocked(character);
         const idleTween = scene.tweens.add({
             targets: characterImage,
             y: 349,
             duration: 700 + index * 130,
             yoyo: true,
             repeat: -1,
-            ease: 'Sine.InOut',
-            paused: !unlocked
+            ease: 'Sine.InOut'
         });
         const auraTween = scene.tweens.add({
             targets: aura,
@@ -45,20 +37,9 @@ export function createCharacterCards (scene)
             duration: 900 + index * 100,
             yoyo: true,
             repeat: -1,
-            ease: 'Sine.InOut',
-            paused: !unlocked
+            ease: 'Sine.InOut'
         });
 
-        const lock = createLock(scene, centerX);
-        const lockLevel = scene.add.text(centerX, 406,
-            `NIVEAU ${character.unlockLevel}`, {
-                fontFamily: 'Arial, sans-serif',
-                fontSize: 9,
-                fontStyle: 'bold',
-                color: '#d4dde8',
-                align: 'center',
-                letterSpacing: 1
-            }).setOrigin(0.5);
         scene.add.text(centerX, 450, character.name.toUpperCase(), {
             fontFamily: 'Arial Black, Arial',
             fontSize: 16,
@@ -87,7 +68,7 @@ export function createCharacterCards (scene)
         }).setOrigin(0.5);
 
         background.on('pointerover', () => {
-            if (scene.isCharacterUnlocked(character) && scene.selectedCharacterId !== character.id)
+            if (scene.selectedCharacterId !== character.id)
             {
                 background.setStrokeStyle(2, 0x9aa9c3);
                 scene.tweens.add({
@@ -110,28 +91,22 @@ export function createCharacterCards (scene)
             scene.updateCharacterCards();
         });
         background.on('pointerdown', () => {
-            if (scene.isCharacterUnlocked(character))
-            {
-                scene.selectCharacter(character.id);
-                scene.tweens.add({
-                    targets: characterImage,
-                    scaleX: 2.28,
-                    scaleY: 2.28,
-                    duration: 90,
-                    yoyo: true,
-                    ease: 'Quad.Out'
-                });
-            }
+            scene.selectCharacter(character);
+            scene.tweens.add({
+                targets: characterImage,
+                scaleX: 2.28,
+                scaleY: 2.28,
+                duration: 90,
+                yoyo: true,
+                ease: 'Quad.Out'
+            });
         });
 
         cards.push({
             background,
             aura,
             auraTween,
-            characterImage,
             idleTween,
-            lock,
-            lockLevel,
             character
         });
     });
@@ -139,49 +114,15 @@ export function createCharacterCards (scene)
     return cards;
 }
 
-function createLock (scene, centerX)
-{
-    const lock = scene.add.graphics();
-    lock.setPosition(centerX, 360);
-    lock.fillStyle(0x090c14, 0.92);
-    lock.fillRoundedRect(-30, -28, 60, 58, 8);
-    lock.lineStyle(2, 0xd4dde8);
-    lock.beginPath();
-    lock.arc(0, -10, 14, Math.PI, 0, false);
-    lock.strokePath();
-    lock.lineStyle(2, 0xd4dde8);
-    lock.strokeRoundedRect(-21, 4, 42, 34, 6);
-    lock.fillStyle(0xd4dde8);
-    lock.fillCircle(0, 17, 3);
-    lock.fillRect(-2, 17, 4, 9);
-    return lock;
-}
-
 export function updateCharacterCards (scene, cards)
 {
-    cards.forEach(({ background, aura, auraTween, characterImage, idleTween, lock, lockLevel, character }) => {
-        const unlocked = scene.isCharacterUnlocked(character);
-        const selected = unlocked && character.id === scene.selectedCharacterId;
+    cards.forEach(({ background, aura, auraTween, idleTween, character }) => {
+        const selected = character.id === scene.selectedCharacterId;
         background.setFillStyle(selected ? 0x273b57 : 0x111827, 0.96);
-        background.setStrokeStyle(selected ? 3 : 2,
-            selected ? 0x7edbed : unlocked ? 0x65738b : 0x3d4658);
+        background.setStrokeStyle(selected ? 3 : 2, selected ? character.color : 0x65738b);
         drawCharacterAura(aura, selected);
-        characterImage.setAlpha(unlocked ? 1 : 0.38);
-        lock.setVisible(!unlocked);
-        lockLevel.setVisible(!unlocked);
-
-        if (unlocked)
-        {
-            idleTween.resume();
-            auraTween.resume();
-            idleTween.timeScale = selected ? 1.28 : 1;
-            auraTween.timeScale = selected ? 1.35 : 1;
-        }
-        else
-        {
-            idleTween.pause();
-            auraTween.pause();
-        }
+        idleTween.timeScale = selected ? 1.28 : 1;
+        auraTween.timeScale = selected ? 1.35 : 1;
     });
 }
 

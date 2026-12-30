@@ -1,6 +1,5 @@
 import { performPlayerAttack } from './combat';
 import { performCharacterPower } from './powers';
-import { damageEnemy } from './combat';
 
 export function setupControls (scene)
 {
@@ -9,10 +8,11 @@ export function setupControls (scene)
         left: 'A',
         right: 'D',
         jump: 'W',
-        jumpAlt: 'SPACE',
-        power: 'E'
+        jumpAlt: 'SPACE'
     });
     scene.jumpHeld = false;
+    scene.jumpBufferedUntil = 0;
+    scene.canJumpUntil = 0;
 
     const crosshair = scene.add.graphics().setScrollFactor(0).setDepth(100).setVisible(false);
     crosshair.lineStyle(2, 0xffffff);
@@ -35,14 +35,11 @@ export function setupControls (scene)
     });
     scene.events.once('shutdown', () => scene.input.setDefaultCursor('default'));
 
-    scene.input.keyboard.on('keydown', (event) => {
-        if (event.code === 'Escape')
+    scene.input.keyboard.once('keyup-ESC', () => scene.scene.start('MainMenu'));
+    scene.input.keyboard.on('keydown-E', (event) => {
+        if (!event.repeat)
         {
-            scene.scene.start('MainMenu');
-        }
-        if (event.code === 'KeyE')
-        {
-            performCharacterPower(scene, scene.input.activePointer, damageEnemy);
+            performCharacterPower(scene, scene.input.activePointer);
         }
     });
 }

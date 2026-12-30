@@ -16,7 +16,6 @@ export function createEnemy (scene)
 
     scene.physics.add.collider(scene.enemy, scene.platforms);
     scene.physics.add.collider(scene.enemy, scene.obstacles);
-    scene.physics.add.overlap(scene.player, scene.enemy);
 
     scene.enemyHealthText = scene.add.text(0, 0, '', {
         fontFamily: 'Arial',
@@ -29,9 +28,15 @@ export function createEnemy (scene)
     updateEnemyHealthText(scene);
 }
 
+export function aimDirection (scene, pointer)
+{
+    const target = pointer.positionToCamera(scene.cameras.main);
+    return target.x >= scene.player.x ? 1 : -1;
+}
+
 export function performPlayerAttack (scene, pointer)
 {
-    if (!scene.playerAlive || !scene.enemyAlive)
+    if (!scene.playerAlive)
     {
         return;
     }
@@ -44,48 +49,28 @@ export function performPlayerAttack (scene, pointer)
     }
 
     scene.lastPlayerAttackAt = now;
-    const target = pointer.positionToCamera(scene.cameras.main);
-    const dx = target.x - scene.player.x;
-    const direction = dx >= 0 ? 1 : -1;
+    const direction = aimDirection(scene, pointer);
     scene.player.setFlipX(direction < 0);
 
-    const slashX = scene.player.x + direction * 38;
-    const slash = scene.add.ellipse(slashX, scene.player.y - 8, 140, 56, 0x69d7f0, 1);
-    slash.setDepth(80);
-    slash.setStrokeStyle(8, 0xffffff);
-    slash.setAngle(direction > 0 ? -18 : 198);
-
-    const innerSlash = scene.add.ellipse(slashX + direction * 8,
-        scene.player.y - 8, 96, 34, 0xffffff, 0.95);
-    innerSlash.setDepth(81);
-    innerSlash.setStrokeStyle(5, 0x9ef2ff);
-    innerSlash.setAngle(direction > 0 ? -18 : 198);
-
+    const slash = scene.add.graphics().setDepth(80);
+    slash.setPosition(scene.player.x, scene.player.y).setScale(direction, 1);
+    slash.setAngle(-38 * direction);
+    slash.lineStyle(7, scene.character.color, 0.8);
+    slash.beginPath().arc(0, 0, scene.PLAYER_ATTACK_RANGE - 4, -0.85, 0.85).strokePath();
+    slash.lineStyle(2, 0xffffff);
+    slash.beginPath().arc(0, 0, scene.PLAYER_ATTACK_RANGE, -0.6, 0.85).strokePath();
     scene.tweens.add({
         targets: slash,
         alpha: 0,
-        x: slashX + direction * 18,
-        scaleX: direction > 0 ? 1.35 : -1.35,
-        scaleY: 0.55,
-        duration: 300,
+        angle: 45 * direction,
+        duration: 210,
+        ease: 'Quad.Out',
         onComplete: () => slash.destroy()
     });
-    scene.tweens.add({
-        targets: innerSlash,
-        alpha: 0,
-        x: slashX + direction * 26,
-        scaleY: 0.45,
-        duration: 260,
-        onComplete: () => innerSlash.destroy()
-    });
 
-    const horizontalDistance = scene.enemy.x - scene.player.x;
+    const horizontalDistance = (scene.enemy.x - scene.player.x) * direction;
     const verticalDistance = Math.abs(scene.enemy.y - scene.player.y);
-    const inFacingRange = direction > 0
-        ? horizontalDistance >= 0 && horizontalDistance <= scene.PLAYER_ATTACK_RANGE
-        : horizontalDistance <= 0 && horizontalDistance >= -scene.PLAYER_ATTACK_RANGE;
-
-    if (inFacingRange && verticalDistance <= 80)
+    if (horizontalDistance >= 0 && horizontalDistance <= scene.PLAYER_ATTACK_RANGE && verticalDistance <= 80)
     {
         damageEnemy(scene, scene.PLAYER_ATTACK_DAMAGE);
     }
@@ -93,7 +78,7 @@ export function performPlayerAttack (scene, pointer)
 
 export function damageEnemy (scene, damage)
 {
-    if (!scene.enemyAlive)
+    if (!scene.enemyAlive || !scene.playerAlive)
     {
         return;
     }
@@ -116,7 +101,7 @@ function damagePlayer (scene, damage)
         return;
     }
 
-    if (scene.playerShieldUntil && scene.time.now < scene.playerShieldUntil)
+    if (scene.character.id === 'anthony' && scene.time.now < scene.powerActiveUntil)
     {
         showCombatText(scene, 'INFINITE • attaque bloquée');
         return;
@@ -139,14 +124,7 @@ function defeatEnemy (scene)
     scene.enemy.body.setVelocity(0, 0);
     scene.enemy.body.setAcceleration(0, 0);
     scene.enemy.body.enable = false;
-    if (typeof scene.enemy.setTint === 'function')
-    {
-        scene.enemy.setTint(0x555555);
-    }
-    else
-    {
-        scene.enemy.setFillStyle(0x555555);
-    }
+    scene.enemy.setFillStyle(0x555555);
     scene.enemy.setAlpha(0.65);
     scene.enemyHealthText.setText('ENNEMI vaincu');
     showCombatText(scene, 'ENNEMI vaincu');
@@ -158,6 +136,7 @@ function defeatPlayer (scene)
     scene.player.body.setVelocity(0, 0);
     scene.player.body.setAcceleration(0, 0);
     scene.player.body.enable = false;
+    scene.player.anims.stop();
     scene.player.setTint(0x777777);
     showCombatText(scene, 'Vous avez été vaincu');
     scene.time.delayedCall(900, () => scene.scene.start('GameOver'));
@@ -169,7 +148,7 @@ function flashTarget (scene, target, tint)
     {
         target.setTint(tint);
         scene.time.delayedCall(120, () => {
-            if (target.active)
+            if (target.active && target.body.enable)
             {
                 target.clearTint();
             }
@@ -194,12 +173,9 @@ function updateEnemyHealthText (scene)
 
 export function updateEnemy (scene)
 {
+    scene.enemyHealthText.setPosition(scene.enemy.x, scene.enemy.y - 52);
     if (!scene.enemyAlive)
     {
-        if (scene.enemyHealthText)
-        {
-            scene.enemyHealthText.setPosition(scene.enemy.x, scene.enemy.y - 52);
-        }
         return;
     }
 
@@ -209,7 +185,7 @@ export function updateEnemy (scene)
     const enemyGrounded = scene.enemy.body.blocked.down;
 
     if (absoluteDistance > scene.ENEMY_ATTACK_RANGE &&
-        absoluteDistance < scene.ENEMY_FOLLOW_RANGE &&
+        absoluteDistance <= scene.ENEMY_FOLLOW_RANGE &&
         verticalDistance < 120)
     {
         scene.enemy.body.setAccelerationX(horizontalDistance > 0 ? 850 : -850);
@@ -227,6 +203,4 @@ export function updateEnemy (scene)
         scene.lastEnemyAttackAt = scene.time.now;
         damagePlayer(scene, scene.ENEMY_ATTACK_DAMAGE);
     }
-
-    scene.enemyHealthText.setPosition(scene.enemy.x, scene.enemy.y - 52);
 }

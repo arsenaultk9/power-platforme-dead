@@ -1,5 +1,5 @@
 import { Scene } from 'phaser';
-import { createEnemy, damageEnemy, updateEnemy } from './game/combat';
+import { createEnemy, updateEnemy } from './game/combat';
 import { setupControls } from './game/controls';
 import { createPlayer, updatePlayer } from './game/player';
 import { createGameHud } from './game/ui';
@@ -40,14 +40,13 @@ export class Game extends Scene
 
     update ()
     {
-        updateEnemy(this);
-        updateCharacterPower(this, damageEnemy);
-
         if (!this.playerAlive)
         {
             return;
         }
 
         updatePlayer(this);
+        updateEnemy(this);
+        updateCharacterPower(this);
     }
 }

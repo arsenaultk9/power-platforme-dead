@@ -27,21 +27,27 @@ export function createGameHud (scene)
         padding: { x: 12, y: 8 }
     }).setOrigin(0.5).setScrollFactor(0).setVisible(false);
 
-    scene.powerText = scene.add.text(512, 48, '', {
+    scene.combatMessageTimer = null;
+    scene.powerText = scene.add.text(512, 18, '', {
         fontFamily: 'Arial',
         fontSize: 14,
         fontStyle: 'bold',
-        color: '#ffffff',
+        color: `#${scene.character.color.toString(16).padStart(6, '0')}`,
         backgroundColor: '#111827',
         padding: { x: 10, y: 6 }
     }).setOrigin(0.5, 0).setScrollFactor(0);
+
+    scene.add.text(1006, 18, 'Clic • Attaque\nÉchap • Menu', {
+        fontFamily: 'Arial', fontSize: 14, color: '#c7d3df', align: 'right'
+    }).setOrigin(1, 0).setScrollFactor(0);
 }
 
 export function showCombatText (scene, text)
 {
     scene.combatText.setText(text);
     scene.combatText.setVisible(true);
-    scene.time.delayedCall(650, () => scene.combatText.setVisible(false));
+    scene.combatMessageTimer?.remove();
+    scene.combatMessageTimer = scene.time.delayedCall(650, () => scene.combatText.setVisible(false));
 }
 
 export function updatePlayerHealthText (scene)

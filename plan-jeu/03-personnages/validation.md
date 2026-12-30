@@ -14,5 +14,9 @@ de marche distinctes par personnage, changement de frame, orientation gauche/dro
 arrêt au repos et en l'air, réapparition et dimensions de collision conservées.
 L'appréciation visuelle des nouvelles poses reste à valider manuellement.
 
-- [ ] Les avant-bras se balancent en opposition aux jambes pendant la marche,
+- [x] Les avant-bras se balancent en opposition aux jambes pendant la marche,
   sans mains dupliquées ni mouvement au repos.
+
+Les poses agrandies ont été comparées pour les quatre personnages. Les essais
+en jeu ont confirmé la marche dans les deux sens, la montée, la frappe et le
+maintien du corps de collision à 26 × 72 pixels.
