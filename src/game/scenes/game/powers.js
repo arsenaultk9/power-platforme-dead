@@ -221,20 +221,54 @@ function activateMarieClones (scene, now)
 
     for (let index = 0; index < 3; index++)
     {
-        const clone = scene.add.ellipse(
+        const clone = scene.add.container(
             scene.player.x - 22 + index * 22,
-            scene.player.y - 8,
-            18,
-            32,
-            0x69d7f0,
-            0.85
+            scene.player.y - 8
         ).setDepth(79);
-        clone.setStrokeStyle(2, 0xd8fbff);
+        clone.setSize(24, 44);
+
+        const aura = scene.add.ellipse(0, 2, 28, 42, 0x17465b, 0.82);
+        aura.setStrokeStyle(2, 0x69d7f0, 0.95);
+
+        const body = scene.add.ellipse(0, 8, 16, 26, 0x1d5f78, 0.95);
+        body.setStrokeStyle(1, 0x9ef2ff);
+
+        const head = scene.add.ellipse(0, -10, 14, 14, 0x89a9c0, 1);
+        head.setStrokeStyle(2, 0x132634);
+
+        const hair = scene.add.graphics();
+        hair.fillStyle(0x2a1d28, 1);
+        hair.fillTriangle(-7, -16, 7, -16, 2, -5);
+        hair.fillStyle(0x6c435f, 1);
+        hair.fillTriangle(-7, -14, -12, -4, -4, -7);
+        hair.fillTriangle(7, -14, 12, -4, 4, -7);
+
+        const eyes = scene.add.graphics();
+        eyes.fillStyle(0xff4d6d, 1);
+        eyes.fillCircle(-3, -10, 1.7);
+        eyes.fillCircle(3, -10, 1.7);
+
+        const horns = scene.add.graphics();
+        horns.fillStyle(0x132634, 1);
+        horns.fillTriangle(-6, -17, -10, -23, -2, -18);
+        horns.fillTriangle(6, -17, 10, -23, 2, -18);
+
+        clone.add([aura, body, head, hair, eyes, horns]);
         clone.lastAttackAt = -700;
         scene.physics.add.existing(clone);
         clone.body.setAllowGravity(false);
         clone.body.setMaxVelocity(180, 180);
+        clone.body.setSize(24, 44);
         scene.marieClones.push(clone);
+
+        scene.tweens.add({
+            targets: clone,
+            y: clone.y - 4,
+            duration: 420 + index * 80,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.InOut'
+        });
     }
 
     scene.marieClonesUntil = now + 5000;

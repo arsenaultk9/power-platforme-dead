@@ -31,6 +31,8 @@ l'équilibrage restent à choisir.
   recharge de 8 secondes et dégâts périodiques aux ennemis proches.
 - Marie-Pierre invoque 3 clones d’eau pendant 5 secondes, coût de 35 points
   et recharge de 12 secondes.
+  Les clones sont plus petits que Marie-Pier, avec une silhouette sombre,
+  des cornes discrètes et des yeux rouges.
 - Marc-Antoine déclenche Black Flash avec E pour 40 dégâts, coûte 30 points
   et recharge pendant 7 secondes.
 - Le clic gauche conserve l’attaque normale de base ; E active uniquement
