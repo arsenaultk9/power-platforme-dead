@@ -7,14 +7,16 @@ descriptions et pouvoirs confirmés dans le plan.
 
 ## À faire
 
-1. Confirmer la direction artistique et les détails d'apparence qui restent
-   ouverts dans le plan avant de figer les designs.
-2. Concevoir une apparence distincte pour Anthony, Kevin, Marie-Pierre et
-   Marc-Antoine, sans contredire leurs descriptions ni leurs pouvoirs fixes.
-3. Faire valider les designs et préparer des ressources originales ou dont
-   l'utilisation est autorisée, adaptées au jeu 2D de profil sous Phaser.
-4. Remplacer le personnage provisoire du niveau d'essai par le personnage choisi
-   et vérifier que son apparence reste lisible pendant les déplacements.
+1. Utiliser les choix confirmés du plan : pixel art de qualité SNES, les
+   cheveux dorés, le bandeau et la tenue de ninja d'Anthony, les cheveux blonds
+   courts avec cache-cou de Marc-Antoine.
+2. Concevoir des sprites originaux pour les quatre personnages, en restant
+   fidèle aux traits établis et en gardant neutres les détails non précisés.
+3. Permettre au joueur de choisir un personnage et afficher son pouvoir fixe.
+4. Remplacer le personnage provisoire du niveau d'essai et vérifier que chaque
+   sprite reste lisible pendant les déplacements.
+5. Présenter les propositions visuelles ajoutées pour validation avant de les
+   traiter comme les designs définitifs.
 
-Ne pas inventer l'apparence de Marc-Antoine ni les détails visuels non confirmés.
-Noter les décisions approuvées dans le plan avant de les traiter comme définitives.
+Les détails visuels ajoutés aux personnages dont l'apparence est peu précisée
+restent des propositions à faire valider, et non de nouvelles règles du jeu.

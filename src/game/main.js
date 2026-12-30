@@ -20,6 +20,9 @@ const config = {
             debug: false
         }
     },
+    render: {
+        pixelArt: true
+    },
     scale: {
         mode: Scale.FIT,
         autoCenter: Scale.CENTER_BOTH

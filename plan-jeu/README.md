@@ -19,10 +19,17 @@ encore le code du jeu.
 
 | Personnage | Description | Pouvoir |
 | --- | --- | --- |
-| Anthony | Enfant de 12 ans aux cheveux châtains ; le plus puissant des quatre. | Infinite |
+| Anthony | Enfant de 12 ans aux cheveux dorés ; un oeil caché par un bandeau, l'autre bleu vif et perçant ; tenue de ninja originale inspirée du style de Gojo ; le plus puissant des quatre. | Infinite |
 | Kevin | Musicien dans la trentaine aux cheveux longs. | Flamme éternelle |
 | Marie-Pierre | Femme blonde dans la trentaine. | Clones d'eau capables d'attaquer |
-| Marc-Antoine | Apparence à définir. | Black Flash |
+| Marc-Antoine | Cheveux blonds courts et cache-cou. | Black Flash |
+
+La direction artistique confirmée pour les personnages est le pixel art de
+qualité SNES, avec des couleurs de vêtements bien contrastées entre eux. Les
+images du jeu sont dans `public/assets/characters/` (48×80 pixels, profil vers
+la droite).
+Les détails visuels ajoutés aux personnages dont l'apparence reste peu précisée
+sont des propositions du prototype, à valider avant de les considérer définitifs.
 
 ## Étapes
 
@@ -45,10 +52,9 @@ provisoire par les designs validés avant d'ajouter le combat.
 
 - Fonctionnement des passages entre les univers du dernier monde.
 - Règles de combat, d'expérience, de potions et de difficulté.
-- Apparence de Marc-Antoine et détails des personnages non précisés.
+- Détails d'apparence supplémentaires de Kevin et Marie-Pierre non précisés.
 - Comment représenter la supériorité d'Anthony dans les statistiques et les pouvoirs.
 - Moments où la sauvegarde automatique est effectuée.
-- Direction artistique, noms et ressources originales pour les pouvoirs inspirés
-  d'œuvres existantes.
+- Noms et ressources originales pour les pouvoirs inspirés d'œuvres existantes.
 
 Les éléments non confirmés sont des propositions, pas des décisions définitives.

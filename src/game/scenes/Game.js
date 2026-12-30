@@ -1,4 +1,5 @@
 import { Scene } from 'phaser';
+import { CHARACTERS } from '../characters';
 
 export class Game extends Scene
 {
@@ -33,8 +34,21 @@ export class Game extends Scene
         this.createObstacle(1280, 696, 64, 48);
         this.createObstacle(1600, 492, 36, 96);
 
-        this.player = this.add.rectangle(this.SPAWN_X, this.SPAWN_Y, 42, 58, 0xff795c);
-        this.physics.add.existing(this.player);
+        const selectedCharacterId = this.registry.get('selectedCharacter') ?? CHARACTERS[0].id;
+        const selectedCharacter = CHARACTERS.find(({ id }) => id === selectedCharacterId);
+
+        if (!selectedCharacter)
+        {
+            throw new Error(`Personnage sélectionné inconnu : ${selectedCharacterId}.`);
+        }
+
+        this.player = this.physics.add.sprite(
+            this.SPAWN_X,
+            this.SPAWN_Y,
+            `character-${selectedCharacter.id}`
+        );
+        // Même zone de collision pour tous, alignée sur les pieds du sprite 48×80
+        this.player.body.setSize(26, 72).setOffset(11, 8);
         this.player.body.setCollideWorldBounds(true);
         this.player.body.setMaxVelocity(330, 850);
         this.player.body.setDragX(900);
@@ -75,6 +89,15 @@ export class Game extends Scene
             padding: { x: 12, y: 6 }
         }).setOrigin(0.5).setScrollFactor(0);
 
+        this.add.text(512, 112, `${selectedCharacter.name.toUpperCase()}  •  ${selectedCharacter.power.toUpperCase()}`, {
+            fontFamily: 'Arial',
+            fontSize: 13,
+            fontStyle: 'bold',
+            color: '#7edbed',
+            backgroundColor: '#111827',
+            padding: { x: 10, y: 5 }
+        }).setOrigin(0.5).setScrollFactor(0);
+
         const crosshair = this.add.graphics().setScrollFactor(0).setDepth(100).setVisible(false);
         crosshair.lineStyle(2, 0xffffff);
         crosshair.strokeCircle(0, 0, 10);
@@ -96,7 +119,7 @@ export class Game extends Scene
         });
         this.events.once('shutdown', () => this.input.setDefaultCursor('default'));
 
-        this.respawnText = this.add.text(512, 110, '', {
+        this.respawnText = this.add.text(512, 148, '', {
             fontFamily: 'Arial',
             fontSize: 18,
             color: '#ffb49f',
@@ -159,10 +182,12 @@ export class Game extends Scene
         if (movingLeft)
         {
             this.player.body.setAccelerationX(-1300);
+            this.player.setFlipX(true);
         }
         else if (movingRight)
         {
             this.player.body.setAccelerationX(1300);
+            this.player.setFlipX(false);
         }
         else
         {
