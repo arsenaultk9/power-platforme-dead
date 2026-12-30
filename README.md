@@ -26,6 +26,11 @@ fonctionnent également. Utilisez `A/D` ou les flèches gauche/droite pour
 avancer, puis `W`, `↑` ou `Espace` pour sauter. Une chute réapparait le
 personnage au point de départ provisoire.
 
+Pendant la marche au sol, chaque personnage utilise six poses alternant ses
+jambes et balançant ses avant-bras en opposition, générées au chargement à partir
+de son sprite original. L'animation suit
+la vitesse de déplacement et s'arrête à l'immobilité et pendant les sauts.
+
 Déplacez la souris pour viser et cliquez avec le bouton gauche pour lancer un
 tir provisoire. Il disparaît au contact du sol, d'une plateforme ou d'un
 obstacle. Il ne fait aucun dégât et ne représente pas encore le pouvoir d'un

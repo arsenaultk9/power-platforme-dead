@@ -61,6 +61,25 @@ export class MainMenu extends Scene
             aura.setData('color', auraColors[character.id]);
             this.drawCharacterAura(aura, false);
             const characterImage = this.add.image(centerX, 345, `character-${character.id}`).setScale(2);
+            const idleTween = this.tweens.add({
+                targets: characterImage,
+                y: 349,
+                duration: 700 + index * 130,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.InOut',
+                paused: !this.isCharacterUnlocked(character)
+            });
+            const auraTween = this.tweens.add({
+                targets: aura,
+                scaleX: { from: 0.96, to: 1.04 },
+                scaleY: { from: 0.96, to: 1.04 },
+                duration: 900 + index * 100,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.InOut',
+                paused: !this.isCharacterUnlocked(character)
+            });
 
             const lock = this.add.graphics();
             lock.setPosition(centerX, 360);
@@ -102,17 +121,44 @@ export class MainMenu extends Scene
                 if (this.isCharacterUnlocked(character) && this.selectedCharacterId !== character.id)
                 {
                     background.setStrokeStyle(2, 0x9aa9c3);
+                    this.tweens.add({
+                        targets: characterImage,
+                        scaleX: 2.16,
+                        scaleY: 2.16,
+                        duration: 120,
+                        ease: 'Back.Out'
+                    });
                 }
             });
-            background.on('pointerout', () => this.updateCharacterCards(cards));
+            background.on('pointerout', () => {
+                this.tweens.add({
+                    targets: characterImage,
+                    scaleX: 2,
+                    scaleY: 2,
+                    duration: 100,
+                    ease: 'Cubic.Out'
+                });
+                this.updateCharacterCards(cards);
+            });
             background.on('pointerdown', () => {
                 if (this.isCharacterUnlocked(character))
                 {
                     this.selectCharacter(character.id, cards);
+                    this.tweens.add({
+                        targets: characterImage,
+                        scaleX: 2.28,
+                        scaleY: 2.28,
+                        duration: 90,
+                        yoyo: true,
+                        ease: 'Quad.Out'
+                    });
                 }
             });
 
-            cards.push({ background, aura, characterImage, lock, lockLevel, character });
+            cards.push({
+                background, aura, auraTween, characterImage, idleTween,
+                lock, lockLevel, character
+            });
         });
 
         const highestCompletedLevel = this.getHighestCompletedLevel();
@@ -243,7 +289,7 @@ export class MainMenu extends Scene
 
     updateCharacterCards (cards)
     {
-        cards.forEach(({ background, aura, characterImage, lock, lockLevel, character }) => {
+        cards.forEach(({ background, aura, auraTween, characterImage, idleTween, lock, lockLevel, character }) => {
             const unlocked = this.isCharacterUnlocked(character);
             const selected = unlocked && character.id === this.selectedCharacterId;
             background.setFillStyle(selected ? 0x273b57 : 0x111827, 0.96);
@@ -253,6 +299,19 @@ export class MainMenu extends Scene
             characterImage.setAlpha(unlocked ? 1 : 0.38);
             lock.setVisible(!unlocked);
             lockLevel.setVisible(!unlocked);
+
+            if (unlocked)
+            {
+                idleTween.resume();
+                auraTween.resume();
+                idleTween.timeScale = selected ? 1.28 : 1;
+                auraTween.timeScale = selected ? 1.35 : 1;
+            }
+            else
+            {
+                idleTween.pause();
+                auraTween.pause();
+            }
         });
     }
 

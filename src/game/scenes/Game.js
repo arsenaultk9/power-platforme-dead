@@ -42,10 +42,12 @@ export class Game extends Scene
             throw new Error(`Personnage sélectionné inconnu : ${selectedCharacterId}.`);
         }
 
+        this.walkAnimationKey = `character-${selectedCharacter.id}-walk`;
         this.player = this.physics.add.sprite(
             this.SPAWN_X,
             this.SPAWN_Y,
-            `character-${selectedCharacter.id}`
+            this.walkAnimationKey,
+            0
         );
         // Même zone de collision pour tous, alignée sur les pieds du sprite 48×80
         this.player.body.setSize(26, 72).setOffset(11, 8);
@@ -199,6 +201,19 @@ export class Game extends Scene
             this.player.body.setVelocityY(-620);
         }
 
+        if (grounded && this.player.body.velocity.y === 0 &&
+            Math.abs(this.player.body.velocity.x) > 15)
+        {
+            this.player.play(this.walkAnimationKey, true);
+            this.player.anims.timeScale = Math.max(0.5,
+                Math.abs(this.player.body.velocity.x) / 220);
+        }
+        else
+        {
+            this.player.anims.stop();
+            this.player.setFrame(0);
+        }
+
         if (this.player.y > 820)
         {
             this.respawnPlayer();
@@ -207,6 +222,8 @@ export class Game extends Scene
 
     respawnPlayer ()
     {
+        this.player.anims.stop();
+        this.player.setFrame(0);
         this.player.setPosition(this.SPAWN_X, this.SPAWN_Y);
         this.player.body.setVelocity(0, 0);
         this.player.body.setAcceleration(0, 0);

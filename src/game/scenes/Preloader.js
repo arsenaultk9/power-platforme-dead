@@ -42,10 +42,84 @@ export class Preloader extends Scene
 
     create ()
     {
-        //  When all the assets have loaded, it's often worth creating global objects here that the rest of the game can use.
-        //  For example, you can define global animations here, so we can use them in other scenes.
+        CHARACTERS.forEach(({ id }) => {
+            const key = `character-${id}-walk`;
 
-        //  Move to the MainMenu. You could also swap this for a Scene Transition, such as a camera fade.
+            if (!this.textures.exists(key))
+            {
+                this.createWalkTexture(id, key);
+            }
+
+            if (!this.anims.exists(key))
+            {
+                this.anims.create({
+                    key,
+                    frames: this.anims.generateFrameNumbers(key, { start: 1, end: 6 }),
+                    frameRate: 10,
+                    repeat: -1
+                });
+            }
+        });
+
         this.scene.start('MainMenu');
+    }
+
+    createWalkTexture (id, key)
+    {
+        const source = this.textures.get(`character-${id}`).getSourceImage();
+        const texture = this.textures.createCanvas(key, 48 * 7, 80);
+        const context = texture.getContext();
+        const strides = [-0.45, -0.22, 0.04, 0.45, 0.22, -0.04];
+        const armRegions = {
+            'marie-pierre': [{ x: 13, y: 36, width: 8, height: 15 }, { x: 32, y: 40, width: 5, height: 12 }],
+            'marc-antoine': [{ x: 12, y: 38, width: 10, height: 18 }, { x: 33, y: 43, width: 5, height: 13 }],
+            kevin: [{ x: 14, y: 38, width: 9, height: 15 }, { x: 34, y: 40, width: 5, height: 13 }],
+            anthony: [{ x: 14, y: 45, width: 8, height: 14 }, { x: 31, y: 46, width: 5, height: 13 }]
+        };
+        const arms = armRegions[id];
+        const body = document.createElement('canvas');
+        body.width = 48;
+        body.height = 80;
+        const bodyContext = body.getContext('2d');
+        bodyContext.drawImage(source, 0, 0);
+        arms.forEach(({ x, y, width, height }) => bodyContext.clearRect(x, y, width, height));
+
+        context.imageSmoothingEnabled = false;
+        context.drawImage(source, 0, 0);
+        texture.add(0, 0, 0, 0, 48, 80);
+
+        strides.forEach((stride, index) => {
+            const x = (index + 1) * 48;
+            const lift = index === 2 || index === 5 ? -1 : 0;
+
+            const drawArm = (armIndex) => {
+                const arm = arms[armIndex];
+                context.save();
+                context.translate(x + arm.x + arm.width / 2, arm.y + lift);
+                context.rotate(stride * (armIndex === 0 ? -1.5 : 1.5));
+                context.drawImage(source, arm.x, arm.y, arm.width, arm.height,
+                    -arm.width / 2, 0, arm.width, arm.height);
+                context.restore();
+            };
+
+            drawArm(1);
+
+            // Remove the resting hands from the body before drawing articulated limbs.
+            [0, 1].forEach((leg) => {
+                const hipX = leg === 0 ? 20 : 28;
+                context.save();
+                context.translate(x + hipX, 49 + lift);
+                context.rotate(leg === 0 ? stride : -stride);
+                context.drawImage(body, leg * 24, 49, 24, 31,
+                    leg * 24 - hipX, 0, 24, 31);
+                context.restore();
+            });
+
+            context.drawImage(body, 0, 0, 48, 49, x, lift, 48, 49);
+            drawArm(0);
+            texture.add(index + 1, 0, x, 0, 48, 80);
+        });
+
+        texture.refresh();
     }
 }
