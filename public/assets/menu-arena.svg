@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#11182c"/>
+      <stop offset=".6" stop-color="#171825"/>
+      <stop offset="1" stop-color="#080c17"/>
+    </linearGradient>
+    <radialGradient id="blue">
+      <stop stop-color="#2abbe0" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#1b7599" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="red">
+      <stop stop-color="#f96844" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#bc302e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ground" x2="0" y2="1">
+      <stop stop-color="#202638"/>
+      <stop offset="1" stop-color="#080b13"/>
+    </linearGradient>
+    <linearGradient id="leftArmor" x2="1" y2="1">
+      <stop stop-color="#477c91"/>
+      <stop offset=".55" stop-color="#172a3d"/>
+      <stop offset="1" stop-color="#090e1b"/>
+    </linearGradient>
+    <linearGradient id="rightArmor" x2="1" y2="1">
+      <stop stop-color="#9a584e"/>
+      <stop offset=".45" stop-color="#34212c"/>
+      <stop offset="1" stop-color="#0b101d"/>
+    </linearGradient>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h1024v768H0z"/>
+  <ellipse cx="232" cy="408" rx="375" ry="325" fill="url(#blue)"/>
+  <ellipse cx="788" cy="408" rx="375" ry="325" fill="url(#red)"/>
+
+  <g fill="none" stroke-width="1">
+    <path d="M0 301L238 139 440 224M1024 292L793 139 586 224" stroke="#a8d7e5" opacity=".12"/>
+    <path d="M0 481L245 262 410 359M1024 481L779 262 614 359" stroke="#e0e7f2" opacity=".1"/>
+    <path d="M36 361l168-103-85 130 140-68M988 361L820 258l85 130-140-68" stroke="#fff" opacity=".1"/>
+  </g>
+
+  <path d="M0 525l115-44 97 25 109-35 104 48 87-33 86 33 104-48 109 35 97-25 116 44v243H0z" fill="#121a29"/>
+  <path d="M0 573l160-34 132 19 135-29 85 23 85-23 135 29 132-19 160 34v195H0z" fill="url(#ground)"/>
+  <path d="M0 595l208-40 130 17 174-31 174 31 130-17 208 40" fill="none" stroke="#b6d6e0" opacity=".16" stroke-width="2"/>
+  <path d="M512 545L312 768M512 545l200 223M512 545v223M0 658h1024M0 723h1024" fill="none" stroke="#9ab4c6" opacity=".07"/>
+
+  <!-- Silhouettes stylisées et anonymes, sans représenter les personnages du jeu. -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g fill="url(#leftArmor)" stroke="#82e4f0" stroke-opacity=".65" stroke-width="3">
+      <path d="M218 530l11-97 52-45 75 13 29 54-22 87 28 68-55 17-44-64-23 67-70-1 35-107z"/>
+      <path d="M278 394l-26-26-5-42 19-30 47-8 26 25-2 42-20 34z"/>
+      <path d="M251 323l-8-28 25 6 8-20 20 12 21-12 25 31-20-4-20 12-27-4z" fill="#101c2b"/>
+      <path d="M244 415l-40 10-35 57 20 17 55-42 38-9z"/>
+      <path d="M351 412l34-13 47 36 42-6 10 24-58 18-62-23z"/>
+      <path d="M203 623l68 3-13 36-79 4zM331 623l57-15 26 36-70 15z" fill="#0b1421"/>
+    </g>
+    <path d="M265 406l31 22 40-20M241 435l-33 14M358 424l39 20" fill="none" stroke="#b6faff" opacity=".65" stroke-width="3"/>
+    <g fill="url(#rightArmor)" stroke="#ffaf91" stroke-opacity=".65" stroke-width="3">
+      <path d="M806 530l-11-97-52-45-75 13-29 54 22 87-28 68 55 17 44-64 23 67 70-1-35-107z"/>
+      <path d="M746 394l26-26 5-42-19-30-47-8-26 25 2 42 20 34z"/>
+      <path d="M774 326l9-35-22 9-13-21-19 15-22-9-24 29 24-6 19 12 27-4z" fill="#271923"/>
+      <path d="M780 415l40 10 35 57-20 17-55-42-38-9z"/>
+      <path d="M673 412l-34-13-47 36-42-6-10 24 58 18 62-23z"/>
+      <path d="M821 623l-68 3 13 36 79 4zM693 623l-57-15-26 36 70 15z" fill="#1b141d"/>
+    </g>
+    <path d="M759 406l-31 22-40-20M783 435l33 14M666 424l-39 20" fill="none" stroke="#ffd0b6" opacity=".65" stroke-width="3"/>
+  </g>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M97 520l44-35-14 40 36-17M925 520l-44-35 14 40-36-17" stroke-width="3" stroke="#d7faff" opacity=".45"/>
+    <path d="M155 371l22-43M129 397l10-17M869 371l-22-43M895 397l-10-17" stroke-width="2" stroke="#fff" opacity=".35"/>
+  </g>
+  <g fill="#e2f9ff" opacity=".65">
+    <circle cx="125" cy="438" r="2"/><circle cx="192" cy="347" r="2"/><circle cx="398" cy="341" r="2"/>
+    <circle cx="899" cy="438" r="2"/><circle cx="832" cy="347" r="2"/><circle cx="626" cy="341" r="2"/>
+  </g>
+  <path d="M0 0h1024v768H0z" fill="none" stroke="#fff" stroke-opacity=".04" stroke-width="12"/>
+</svg>

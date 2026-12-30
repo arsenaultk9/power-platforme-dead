@@ -20,6 +20,10 @@ npm run dev
 
 Vite ouvre ensuite le jeu sur `http://localhost:8080` par défaut.
 
+Sur l'écran d'accueil, cliquez sur **Jouer** ou appuyez sur **Entrée**
+pour ouvrir l'écran de jeu provisoire. Les flèches et les touches WASD
+fonctionnent également.
+
 Pour créer les fichiers de production:
 
 ```powershell
