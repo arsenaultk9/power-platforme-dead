@@ -85,31 +85,6 @@ export class Game extends Scene
         });
         this.jumpHeld = false;
 
-        this.add.text(512, 40, 'DÉPLACEMENTS  •  A/D ou ←/→  •  W/ESPACE/↑ pour sauter', {
-            fontFamily: 'Arial',
-            fontSize: 16,
-            color: '#e6edf7',
-            backgroundColor: '#111827',
-            padding: { x: 12, y: 8 }
-        }).setOrigin(0.5).setScrollFactor(0);
-
-        this.add.text(512, 78, 'CLIC GAUCHE : ATTAQUE DE BASE  •  60 PX  •  450 MS', {
-            fontFamily: 'Arial',
-            fontSize: 14,
-            color: '#e6edf7',
-            backgroundColor: '#111827',
-            padding: { x: 12, y: 6 }
-        }).setOrigin(0.5).setScrollFactor(0);
-
-        this.add.text(512, 112, `${selectedCharacter.name.toUpperCase()}  •  ${selectedCharacter.power.toUpperCase()}`, {
-            fontFamily: 'Arial',
-            fontSize: 13,
-            fontStyle: 'bold',
-            color: '#7edbed',
-            backgroundColor: '#111827',
-            padding: { x: 10, y: 5 }
-        }).setOrigin(0.5).setScrollFactor(0);
-
         const crosshair = this.add.graphics().setScrollFactor(0).setDepth(100).setVisible(false);
         crosshair.lineStyle(2, 0xffffff);
         crosshair.strokeCircle(0, 0, 10);
