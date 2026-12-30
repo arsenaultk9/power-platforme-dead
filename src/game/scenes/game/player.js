@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../../characters';
+import { initializeCharacterPower } from './powers';
 
 export function createPlayer (scene)
 {
@@ -20,6 +21,7 @@ export function createPlayer (scene)
     scene.playerHealth = scene.PLAYER_MAX_HEALTH;
     scene.playerAlive = true;
     scene.lastPlayerAttackAt = -scene.PLAYER_ATTACK_COOLDOWN;
+    initializeCharacterPower(scene);
 
     scene.physics.add.collider(scene.player, scene.platforms);
     scene.physics.add.collider(scene.player, scene.obstacles);

@@ -61,18 +61,13 @@ export function performPlayerAttack (scene, pointer)
     innerSlash.setStrokeStyle(5, 0x9ef2ff);
     innerSlash.setAngle(direction > 0 ? -18 : 198);
 
-    const attackGlow = scene.add.circle(slashX + direction * 20,
-        scene.player.y - 8, 28, 0x9ef2ff, 0.85);
-    attackGlow.setDepth(82);
-    attackGlow.setStrokeStyle(4, 0xffffff);
-
     scene.tweens.add({
         targets: slash,
         alpha: 0,
         x: slashX + direction * 18,
         scaleX: direction > 0 ? 1.35 : -1.35,
         scaleY: 0.55,
-        duration: 500,
+        duration: 300,
         onComplete: () => slash.destroy()
     });
     scene.tweens.add({
@@ -80,16 +75,8 @@ export function performPlayerAttack (scene, pointer)
         alpha: 0,
         x: slashX + direction * 26,
         scaleY: 0.45,
-        duration: 460,
+        duration: 260,
         onComplete: () => innerSlash.destroy()
-    });
-    scene.tweens.add({
-        targets: attackGlow,
-        alpha: 0,
-        scaleX: 1.8,
-        scaleY: 1.8,
-        duration: 460,
-        onComplete: () => attackGlow.destroy()
     });
 
     const horizontalDistance = scene.enemy.x - scene.player.x;
@@ -104,7 +91,7 @@ export function performPlayerAttack (scene, pointer)
     }
 }
 
-function damageEnemy (scene, damage)
+export function damageEnemy (scene, damage)
 {
     if (!scene.enemyAlive)
     {
@@ -126,6 +113,12 @@ function damagePlayer (scene, damage)
 {
     if (!scene.playerAlive)
     {
+        return;
+    }
+
+    if (scene.playerShieldUntil && scene.time.now < scene.playerShieldUntil)
+    {
+        showCombatText(scene, 'INFINITE • attaque bloquée');
         return;
     }
 

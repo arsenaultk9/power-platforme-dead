@@ -1,4 +1,6 @@
 import { performPlayerAttack } from './combat';
+import { performCharacterPower } from './powers';
+import { damageEnemy } from './combat';
 
 export function setupControls (scene)
 {
@@ -7,7 +9,8 @@ export function setupControls (scene)
         left: 'A',
         right: 'D',
         jump: 'W',
-        jumpAlt: 'SPACE'
+        jumpAlt: 'SPACE',
+        power: 'E'
     });
     scene.jumpHeld = false;
 
@@ -25,7 +28,10 @@ export function setupControls (scene)
     });
     scene.input.on('gameout', () => crosshair.setVisible(false));
     scene.input.on('pointerdown', (pointer) => {
-        performPlayerAttack(scene, pointer);
+        if (pointer.leftButtonDown())
+        {
+            performPlayerAttack(scene, pointer);
+        }
     });
     scene.events.once('shutdown', () => scene.input.setDefaultCursor('default'));
 
@@ -33,6 +39,10 @@ export function setupControls (scene)
         if (event.code === 'Escape')
         {
             scene.scene.start('MainMenu');
+        }
+        if (event.code === 'KeyE')
+        {
+            performCharacterPower(scene, scene.input.activePointer, damageEnemy);
         }
     });
 }

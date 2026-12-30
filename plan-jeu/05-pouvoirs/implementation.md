@@ -20,3 +20,18 @@ Permettre de choisir un personnage parmi les quatre, chacun avec son pouvoir fix
 Définir des noms, graphismes et effets originaux plutôt que reprendre des
 ressources protégées. Les coûts, temps de recharge, interactions et détails de
 l'équilibrage restent à choisir.
+
+## Réglages confirmés
+
+- Tous les pouvoirs utilisent 100 points de pouvoir au maximum, avec une
+  régénération de 4 points par seconde.
+- Anthony active Infinite : bulle protectrice pendant 3 secondes, coût de
+  25 points et recharge de 8 secondes.
+- Kevin active une traînée de flammes pendant 4 secondes, coût de 25 points,
+  recharge de 8 secondes et dégâts périodiques aux ennemis proches.
+- Marie-Pierre invoque 3 clones d’eau pendant 5 secondes, coût de 35 points
+  et recharge de 12 secondes.
+- Marc-Antoine déclenche Black Flash avec E pour 40 dégâts, coûte 30 points
+  et recharge pendant 7 secondes.
+- Le clic gauche conserve l’attaque normale de base ; E active uniquement
+  le pouvoir propre au personnage sélectionné.

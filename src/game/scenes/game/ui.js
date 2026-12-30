@@ -26,6 +26,15 @@ export function createGameHud (scene)
         backgroundColor: '#111827',
         padding: { x: 12, y: 8 }
     }).setOrigin(0.5).setScrollFactor(0).setVisible(false);
+
+    scene.powerText = scene.add.text(512, 48, '', {
+        fontFamily: 'Arial',
+        fontSize: 14,
+        fontStyle: 'bold',
+        color: '#ffffff',
+        backgroundColor: '#111827',
+        padding: { x: 10, y: 6 }
+    }).setOrigin(0.5, 0).setScrollFactor(0);
 }
 
 export function showCombatText (scene, text)
