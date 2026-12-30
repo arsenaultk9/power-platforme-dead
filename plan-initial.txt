@@ -1,0 +1,23 @@
+Selon le plan suivant d'un jeu vidéo sort un plan étape par étape et demande moi de questions pour l'implémentation du jeu (genre python/javascript ou quel game engine)
+
+Jeux vidéo avec les characteristique suivantes:
+- Jeux de combat
+- Style platforme
+- Les personnage ont des pouvoir:
+    x Infinite (comme Gojo dans JuJitsu Kayzen)
+    x Black flash de Yuji
+    x Flamme eternelle
+    x Des clones à la bases d'eau qui peuvent attaquer
+- Chaque personne a son pouvoir parmis les pouvoir précédent
+- Il a 4 monde différent:
+    x Le monde de volcan
+    x Le monde de la mer
+    x Le monde de l'espace
+    x Un monde avec les 3 dimensions mélanger
+- À la fin de chaque monde il a un boss
+- Chaque bosse est plus dur le précédent
+- Les personnage gagne de l'expérience et il devienne plus fort avec des level
+- Pour gagner de l'expérience il faut tuer des personnages
+- Y'a des potions pour regagner de la vie et des point de pouvoir
+
+Pour chacune des étapes du plan génére plusieurs fichier pour que je puisse implémenter le jeu étape par étape
