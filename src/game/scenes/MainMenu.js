@@ -60,7 +60,28 @@ export class MainMenu extends Scene
             aura.setPosition(centerX, 345);
             aura.setData('color', auraColors[character.id]);
             this.drawCharacterAura(aura, false);
-            this.add.image(centerX, 345, `character-${character.id}`).setScale(2);
+            const characterImage = this.add.image(centerX, 345, `character-${character.id}`).setScale(2);
+
+            const lock = this.add.graphics();
+            lock.setPosition(centerX, 360);
+            lock.fillStyle(0x090c14, 0.92);
+            lock.fillRoundedRect(-30, -28, 60, 58, 8);
+            lock.lineStyle(2, 0xd4dde8);
+            lock.beginPath();
+            lock.arc(0, -10, 14, Math.PI, 0, false);
+            lock.strokePath();
+            lock.lineStyle(2, 0xd4dde8);
+            lock.strokeRoundedRect(-21, 4, 42, 34, 6);
+            lock.fillStyle(0xd4dde8);
+            lock.fillCircle(0, 17, 3);
+            lock.fillRect(-2, 17, 4, 9);
+
+            const lockLevel = this.add.text(centerX, 406,
+                `NIVEAU ${character.unlockLevel}`, {
+                    fontFamily: 'Arial, sans-serif', fontSize: 9,
+                    fontStyle: 'bold', color: '#d4dde8',
+                    align: 'center', letterSpacing: 1
+                }).setOrigin(0.5);
             this.add.text(centerX, 450, character.name.toUpperCase(), {
                 fontFamily: 'Arial Black, Arial', fontSize: 16, fontStyle: 'bold',
                 color: '#f3f5fa', align: 'center', letterSpacing: 1
@@ -78,19 +99,36 @@ export class MainMenu extends Scene
             }).setOrigin(0.5);
 
             background.on('pointerover', () => {
-                if (this.selectedCharacterId !== character.id)
+                if (this.isCharacterUnlocked(character) && this.selectedCharacterId !== character.id)
                 {
                     background.setStrokeStyle(2, 0x9aa9c3);
                 }
             });
             background.on('pointerout', () => this.updateCharacterCards(cards));
-            background.on('pointerdown', () => this.selectCharacter(character.id, cards));
+            background.on('pointerdown', () => {
+                if (this.isCharacterUnlocked(character))
+                {
+                    this.selectCharacter(character.id, cards);
+                }
+            });
 
-            cards.push({ background, aura, character });
+            cards.push({ background, aura, characterImage, lock, lockLevel, character });
         });
 
-        this.selectedCharacterId = this.registry.get('selectedCharacter') ?? CHARACTERS[0].id;
-        this.registry.set('selectedCharacter', this.selectedCharacterId);
+        const highestCompletedLevel = this.getHighestCompletedLevel();
+        const unlockedCharacters = CHARACTERS.filter((character) =>
+            character.unlockLevel <= highestCompletedLevel);
+        const savedCharacterId = this.registry.get('selectedCharacter');
+        const savedCharacter = unlockedCharacters.find(({ id }) => id === savedCharacterId);
+        this.selectedCharacterId = savedCharacter?.id ?? unlockedCharacters[0]?.id ?? null;
+        if (this.selectedCharacterId)
+        {
+            this.registry.set('selectedCharacter', this.selectedCharacterId);
+        }
+        else
+        {
+            this.registry.remove('selectedCharacter');
+        }
         this.updateCharacterCards(cards);
 
         const play = this.add.container(512, 652);
@@ -174,7 +212,12 @@ export class MainMenu extends Scene
 
             if (characterIndex >= 0 && characterIndex < CHARACTERS.length)
             {
-                this.selectCharacter(CHARACTERS[characterIndex].id, cards);
+                const character = CHARACTERS[characterIndex];
+
+                if (this.isCharacterUnlocked(character))
+                {
+                    this.selectCharacter(character.id, cards);
+                }
             }
             else if (event.key === 'Enter')
             {
@@ -185,6 +228,13 @@ export class MainMenu extends Scene
 
     selectCharacter (characterId, cards)
     {
+        const character = CHARACTERS.find(({ id }) => id === characterId);
+
+        if (!character || !this.isCharacterUnlocked(character))
+        {
+            return;
+        }
+
         this.selectedCharacterId = characterId;
         this.registry.set('selectedCharacter', characterId);
         this.updateCharacterCards(cards);
@@ -193,12 +243,34 @@ export class MainMenu extends Scene
 
     updateCharacterCards (cards)
     {
-        cards.forEach(({ background, aura, character }) => {
-            const selected = character.id === this.selectedCharacterId;
+        cards.forEach(({ background, aura, characterImage, lock, lockLevel, character }) => {
+            const unlocked = this.isCharacterUnlocked(character);
+            const selected = unlocked && character.id === this.selectedCharacterId;
             background.setFillStyle(selected ? 0x273b57 : 0x111827, 0.96);
-            background.setStrokeStyle(selected ? 3 : 2, selected ? 0x7edbed : 0x65738b);
+            background.setStrokeStyle(selected ? 3 : 2,
+                selected ? 0x7edbed : unlocked ? 0x65738b : 0x3d4658);
             this.drawCharacterAura(aura, selected);
+            characterImage.setAlpha(unlocked ? 1 : 0.38);
+            lock.setVisible(!unlocked);
+            lockLevel.setVisible(!unlocked);
         });
+    }
+
+    getHighestCompletedLevel ()
+    {
+        try
+        {
+            return Number.parseInt(localStorage.getItem('highestCompletedLevel') ?? '0', 10) || 0;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    isCharacterUnlocked (character)
+    {
+        return this.getHighestCompletedLevel() >= character.unlockLevel;
     }
 
     drawCharacterAura (aura, selected)
@@ -232,9 +304,11 @@ export class MainMenu extends Scene
     {
         const character = CHARACTERS.find(({ id }) => id === this.selectedCharacterId);
 
-        if (!character)
+        if (!character || !this.isCharacterUnlocked(character))
         {
-            throw new Error(`Personnage sélectionné inconnu : ${this.selectedCharacterId}.`);
+            this.playButtonText = buttonText;
+            buttonText.setText('AUCUN PERSONNAGE DÉVERROUILLÉ');
+            return;
         }
 
         this.playButtonText = buttonText;
@@ -243,6 +317,11 @@ export class MainMenu extends Scene
 
     startGame ()
     {
-        this.scene.start('Game');
+        const character = CHARACTERS.find(({ id }) => id === this.selectedCharacterId);
+
+        if (character && this.isCharacterUnlocked(character))
+        {
+            this.scene.start('Game');
+        }
     }
 }

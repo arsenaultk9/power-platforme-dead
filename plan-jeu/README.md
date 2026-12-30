@@ -17,12 +17,12 @@ encore le code du jeu.
 
 ## Personnages
 
-| Personnage | Description | Pouvoir |
-| --- | --- | --- |
-| Anthony | Enfant de 12 ans aux cheveux dorés ; un oeil caché par un bandeau, l'autre bleu vif et perçant ; tenue de ninja originale inspirée du style de Gojo ; le plus puissant des quatre. | Infinite |
-| Kevin | Musicien dans la trentaine aux cheveux longs. | Flamme éternelle |
-| Marie-Pierre | Femme blonde dans la trentaine. | Clones d'eau capables d'attaquer |
-| Marc-Antoine | Cheveux blonds courts et cache-cou. | Black Flash |
+| Personnage | Description | Pouvoir | Déblocage |
+| --- | --- | --- | --- |
+| Marie-Pier | Femme blonde dans la trentaine. | Clones d'eau capables d'attaquer | Disponible dès le début |
+| Marc-Antoine | Cheveux blonds courts et cache-cou. | Black Flash | Après le niveau 2 |
+| Kevin | Musicien dans la trentaine aux cheveux longs. | Flamme éternelle | Après le niveau 3 |
+| Anthony | Enfant de 12 ans aux cheveux dorés ; un oeil caché par un bandeau, l'autre bleu vif et perçant ; tenue de ninja originale inspirée du style de Gojo ; le plus puissant des quatre. | Infinite | Après le niveau 4 |
 
 La direction artistique confirmée pour les personnages est le pixel art de
 qualité SNES, avec des couleurs de vêtements bien contrastées entre eux. Les
