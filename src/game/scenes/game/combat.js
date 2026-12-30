@@ -182,6 +182,10 @@ function defeatEnemy (scene)
         scene.boss.crown.destroy();
         scene.boss.banner.destroy();
         scene.boss.effect.clear();
+        scene.boss.summons?.forEach((summon) => summon.active && summon.destroy());
+        scene.boss.projectiles?.forEach((projectile) => projectile.active && projectile.destroy());
+        scene.boss.summons = [];
+        scene.boss.projectiles = [];
         scene.progression.bossDefeated = true;
     }
     scene.progression.cleared = true;

@@ -16,3 +16,9 @@ Règle confirmée : après l’ennemi de la zone 3, sauvegarder puis affronter l
 boss dans la même arène. Annoncer les attaques, réduire la durée des ouvertures
 au fil des mondes et attribuer 100 XP avant de permettre le passage avec `F`.
 Les réglages des boss dans `src/game/worlds.js` restent à équilibrer en jeu.
+
+- Le boss de Mer invoque des crabes et des méduses.
+- Le boss du Volcan vole et lance des boules de feu.
+- Le boss de l’Espace se téléporte dans l’arène.
+- Le boss du Multivers combine les attaques précédentes, les attaques spéciales
+  des autres boss et possède 200 PV.

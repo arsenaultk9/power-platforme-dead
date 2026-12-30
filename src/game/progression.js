@@ -21,7 +21,7 @@ export function getDefaultProgression ()
         experience: 0,
         coins: 0,
         unlockedWorld: 0,
-        playerHealth: 100,
+        playerHealth: 200,
         powerPoints: 100,
         healthPotions: 2,
         powerPotions: 1
@@ -30,7 +30,7 @@ export function getDefaultProgression ()
 
 export function getMaxHealth (level)
 {
-    return 100 + Math.max(0, level - 1) * 20;
+    return 200 + Math.max(0, level - 1) * 20;
 }
 
 export function getMaxPowerPoints (level)

@@ -11,7 +11,7 @@ export class Game extends Scene
 {
     SPAWN_X = 160;
     SPAWN_Y = 620;
-    PLAYER_MAX_HEALTH = 100;
+    PLAYER_MAX_HEALTH = 200;
     ENEMY_MAX_HEALTH = 60;
     PLAYER_ATTACK_DAMAGE = 20;
     ENEMY_ATTACK_DAMAGE = 10;

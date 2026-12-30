@@ -20,7 +20,7 @@ la direction opposée à l’impact.
 
 - L'attaque de base est déclenchée au clic gauche dans la direction du viseur.
 - Elle atteint jusqu'à 60 pixels devant le joueur et a une cadence de 450 ms.
-- Le joueur commence avec 100 points de vie et l'ennemi avec 60.
+- Le joueur commence avec 200 points de vie et l'ennemi avec 60.
 - L'attaque de base inflige 20 dégâts ; l'attaque ennemie inflige 10 dégâts.
 - L'ennemi poursuit le joueur jusqu'à une portée de 520 pixels, puis attaque à 55 pixels.
 - L'ennemi attaque toutes les 800 ms.

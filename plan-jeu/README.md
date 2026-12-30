@@ -9,6 +9,7 @@ Ce plan accompagne le jeu par petites étapes jouables.
 - Jeu solo de plateforme en 2D, vu de côté.
 - Le joueur choisit un des quatre personnages ; chacun possède son propre pouvoir.
 - Une attaque réussie repousse brièvement l’adversaire touché.
+- Les personnages jouables commencent avec 200 points de vie.
 - Marie-Pier est accessible au départ ; les autres personnages se débloquent avec la progression.
 - À l’arrivée dans un monde, le personnage change automatiquement : Mer →
   Marie-Pier, Volcan → Marc-Antoine, Espace → Kevin, Multivers → Anthony. Le
