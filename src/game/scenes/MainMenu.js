@@ -23,7 +23,8 @@ export class MainMenu extends Scene
         createPlayButton(this);
         const savedId = this.progression.character;
         const savedCharacter = CHARACTERS.find(({ id }) => id === savedId);
-        this.selectCharacter(savedCharacter?.unlockLevel <= this.progression.level ? savedCharacter : CHARACTERS[0]);
+        this.selectCharacter(savedCharacter?.unlockWorld <= this.progression.unlockedWorld
+            ? savedCharacter : CHARACTERS[0]);
         createMenuFooter(this);
         this.setupKeyboardInput();
     }
@@ -46,8 +47,13 @@ export class MainMenu extends Scene
 
     selectCharacter (character)
     {
-        if (character.unlockLevel > this.progression.level)
+        if (character.unlockWorld > this.progression.unlockedWorld)
         {
+            const { lock } = this.characterCards.find(card => card.character === character);
+            if (!this.tweens.isTweening(lock))
+            {
+                this.tweens.add({ targets: lock, angle: 14, duration: 65, yoyo: true, repeat: 2 });
+            }
             return;
         }
 

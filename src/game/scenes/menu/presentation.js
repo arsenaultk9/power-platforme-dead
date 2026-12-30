@@ -1,4 +1,5 @@
 import { ZONES } from '../../worlds';
+import { createShop } from './shop';
 
 const labelStyle = {
     fontFamily: 'Arial, sans-serif',
@@ -10,28 +11,18 @@ const labelStyle = {
 
 export function createMenuHeader (scene)
 {
-    scene.add.text(44, 38, 'P P D  /  4 MONDES', labelStyle);
-    scene.add.text(980, 38, 'SOLO  •  PLATEFORME', labelStyle).setOrigin(1, 0);
-
-    scene.add.text(512, 84, 'POWER PLATFORME', {
+    const title = {
         fontFamily: 'Arial Black, Arial',
         fontStyle: 'bold',
-        fontSize: 56,
+        fontSize: 48,
         color: '#f5f7fb',
         stroke: '#11131f',
         strokeThickness: 6,
         letterSpacing: 1
-    }).setOrigin(0.5);
-
-    scene.add.text(512, 155, 'DEAD', {
-        fontFamily: 'Arial Black, Arial',
-        fontStyle: 'bold',
-        fontSize: 100,
-        color: '#ff795c',
-        stroke: '#25151c',
-        strokeThickness: 8,
-        letterSpacing: 4
-    }).setOrigin(0.5);
+    };
+    scene.add.text(696, 42, 'POWER PLATFORME', title).setOrigin(1, 0.5);
+    scene.add.text(710, 42, 'DEAD', { ...title, color: '#ff795c' }).setOrigin(0, 0.5);
+    createShop(scene);
 
     scene.add.rectangle(362, 223, 70, 2, 0x7edbed);
     scene.add.rectangle(662, 223, 70, 2, 0xff9678);
@@ -52,7 +43,7 @@ export function createMenuFooter (scene)
         letterSpacing: 1
     }).setOrigin(0.5);
 
-    scene.add.text(512, 742, ZONES[scene.progression.zone].title, {
+    scene.add.text(512, 742, `${ZONES[scene.progression.zone].title}   •   Niveau ${scene.progression.level}   •   ${scene.progression.experience} XP`, {
         ...labelStyle,
         fontSize: 14,
         color: '#7edbed',

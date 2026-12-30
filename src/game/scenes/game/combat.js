@@ -1,11 +1,11 @@
 import { showCombatText, updatePlayerHealthText, updateProgressionText } from './ui';
 import {
     addExperience, EXPERIENCE_PER_BOSS, EXPERIENCE_PER_DEFEAT,
-    getMaxHealth, getMaxPowerPoints, saveProgression
+    getMaxHealth, getMaxPowerPoints, saveProgression, ZONE_COINS
 } from '../../progression';
 import { prepareBoss, updateBoss } from './boss';
 import { celebrateVictory, playTone } from './effects';
-import { updatePortal } from './world';
+import { portalOpen, updatePortal } from './world';
 
 export function createEnemy (scene)
 {
@@ -160,10 +160,16 @@ function defeatEnemy (scene)
     }
     scene.progression.cleared = true;
     updatePortal(scene);
+    const zoneComplete = portalOpen(scene);
+    if (zoneComplete)
+    {
+        scene.progression.coins += ZONE_COINS;
+    }
     const reward = scene.boss ? EXPERIENCE_PER_BOSS : EXPERIENCE_PER_DEFEAT;
     const levelsGained = addExperience(scene.progression, reward);
     const levelText = levelsGained.length ? ` • niveau ${levelsGained.at(-1)} atteint` : '';
-    showCombatText(scene, `${name} vaincu • +${reward} XP${levelText}`);
+    const coins = zoneComplete ? ` • +${ZONE_COINS} pièces` : '';
+    showCombatText(scene, `${name} vaincu • +${reward} XP${coins}${levelText}`, 1800);
 
     if (levelsGained.length)
     {
@@ -214,7 +220,7 @@ function flashTarget (scene, target, tint)
 function updateEnemyHealthText (scene)
 {
     const boss = scene.boss?.config;
-    scene.enemyHealthText.setText(`${boss?.name ?? scene.zone.world.enemy}  ${scene.enemyHealth} / ${boss?.health ?? scene.ENEMY_MAX_HEALTH} PV`);
+    scene.enemyHealthText.setText(`${boss?.name ?? scene.zone.enemy}  ${scene.enemyHealth} / ${boss?.health ?? scene.ENEMY_MAX_HEALTH} PV`);
 }
 
 export function updateEnemy (scene)

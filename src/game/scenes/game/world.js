@@ -1,4 +1,4 @@
-import { ZONES } from '../../worlds';
+import { WORLDS, ZONES } from '../../worlds';
 import { saveProgression } from '../../progression';
 import { showCombatText } from './ui';
 import { drawLandscape } from './landscape';
@@ -101,6 +101,13 @@ export function enterPortal (scene)
     progress.zone = finished ? 0 : progress.zone + 1;
     progress.cleared = false;
     progress.bossDefeated = false;
+    const { world } = ZONES[progress.zone];
+    if (world !== scene.zone.world)
+    {
+        progress.unlockedWorld = Math.max(progress.unlockedWorld, WORLDS.indexOf(world));
+        progress.character = world.character;
+        scene.registry.set('selectedCharacter', world.character);
+    }
     saveProgression(progress);
     if (finished)
     {

@@ -6,7 +6,7 @@ export const CHARACTERS = [
         powerLabel: 'Clones d’eau',
         power: "Clones d'eau capables d'attaquer",
         trait: 'Cheveux blonds',
-        unlockLevel: 0
+        unlockWorld: 0
     },
     {
         id: 'marc-antoine',
@@ -14,7 +14,7 @@ export const CHARACTERS = [
         color: 0xe9a8ff,
         power: 'Black Flash',
         trait: 'Cheveux blonds • cache-cou',
-        unlockLevel: 2
+        unlockWorld: 1
     },
     {
         id: 'kevin',
@@ -22,7 +22,7 @@ export const CHARACTERS = [
         color: 0xff7b52,
         power: 'Flamme éternelle',
         trait: 'Cheveux longs',
-        unlockLevel: 3
+        unlockWorld: 2
     },
     {
         id: 'anthony',
@@ -30,6 +30,6 @@ export const CHARACTERS = [
         color: 0x82cfff,
         power: 'Infinite',
         trait: 'Bandeau sur un oeil',
-        unlockLevel: 4
+        unlockWorld: 3
     }
 ];

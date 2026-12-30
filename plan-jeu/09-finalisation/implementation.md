@@ -17,3 +17,6 @@ Rendre le parcours complet jouable et compréhensible.
 Menus confirmés : `Échap` ouvre la pause (reprendre ou revenir au menu).
 Après une défaite, réessayer avec tous les PV. Après la victoire finale,
 afficher la fin puis permettre de repartir en Mer avec les acquis.
+
+Finitions : cadenas avec XP manquants, boutique du chat gris et blanc au
+menu de départ et silhouette d’ennemi distincte dans chacune des douze zones.

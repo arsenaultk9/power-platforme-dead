@@ -1,4 +1,4 @@
-import { ZONES } from './worlds.js';
+import { WORLDS, ZONES } from './worlds.js';
 
 export const PROGRESSION_STORAGE_KEY = 'power-platforme-dead-progress';
 export const EXPERIENCE_PER_DEFEAT = 50;
@@ -7,6 +7,8 @@ export const XP_THRESHOLDS = [100, 250, 450, 700];
 export const HEALTH_POTION_RESTORE = 40;
 export const POWER_POTION_RESTORE = 50;
 export const MAX_POTION_STOCK = 9;
+export const ZONE_COINS = 10;
+export const POTION_PRICE = 40;
 
 export function getDefaultProgression ()
 {
@@ -17,6 +19,8 @@ export function getDefaultProgression ()
         character: null,
         level: 1,
         experience: 0,
+        coins: 0,
+        unlockedWorld: 0,
         playerHealth: 100,
         powerPoints: 100,
         healthPotions: 2,
@@ -88,6 +92,26 @@ export function addExperience (progression, amount)
     return levelsGained;
 }
 
+export function buyPotion (progression, stock)
+{
+    if (stock !== 'healthPotions' && stock !== 'powerPotions')
+    {
+        throw new Error(`Potion inconnue : ${stock}`);
+    }
+    if (progression[stock] >= MAX_POTION_STOCK)
+    {
+        return 'Ton sac est plein pour cette potion !';
+    }
+    if (progression.coins < POTION_PRICE)
+    {
+        return `Il te manque ${POTION_PRICE - progression.coins} pièces.`;
+    }
+    progression.coins -= POTION_PRICE;
+    progression[stock]++;
+    saveProgression(progression);
+    return stock === 'healthPotions' ? 'Potion de vie ajoutée !' : 'Potion de pouvoir ajoutée !';
+}
+
 export function useHealthPotion (progression)
 {
     if (progression.healthPotions <= 0)
@@ -135,7 +159,14 @@ export function normalizeProgression (progression)
     const level = clampInteger(progression.level, 1, XP_THRESHOLDS.length + 1);
     const maxHealth = getMaxHealth(level);
     const maxPower = getMaxPowerPoints(level);
+    // Les anciennes sauvegardes n'ont pas unlockedWorld ; 1 000 XP signifie que le jeu a été terminé.
+    const unlockedWorld = Math.max(
+        clampInteger(progression.unlockedWorld, 0, WORLDS.length - 1),
+        validZone ? WORLDS.indexOf(ZONES[progression.zone].world) : 0,
+        progression.experience >= 1000 ? WORLDS.length - 1 : 0
+    );
     return {
+        unlockedWorld,
         zone: validZone ? progression.zone : 0,
         character: typeof progression.character === 'string' ? progression.character : null,
         cleared: validZone && progression.cleared === true,
@@ -143,6 +174,7 @@ export function normalizeProgression (progression)
             progression.bossDefeated === true,
         level,
         experience: clampInteger(progression.experience, 0, Number.MAX_SAFE_INTEGER),
+        coins: clampInteger(progression.coins, 0, Number.MAX_SAFE_INTEGER),
         playerHealth: clampInteger(progression.playerHealth, 0, maxHealth, maxHealth),
         powerPoints: Number.isFinite(progression.powerPoints)
             ? Math.min(maxPower, Math.max(0, progression.powerPoints)) : maxPower,

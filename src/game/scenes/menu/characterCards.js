@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../../characters';
+import { WORLDS } from '../../worlds';
 
 const CARD_WIDTH = 200;
 const CARD_HEIGHT = 330;
@@ -54,7 +55,7 @@ export function createCharacterCards (scene)
             fontStyle: 'bold',
             color: '#b7c8d8',
             align: 'center',
-            letterSpacing: 1
+            letterSpacing: 0
         }).setOrigin(0.5);
         scene.add.rectangle(centerX, 494, 142, 1, 0x46516a);
         scene.add.text(centerX, 528, character.power, {
@@ -67,19 +68,21 @@ export function createCharacterCards (scene)
             lineSpacing: 2
         }).setOrigin(0.5);
 
-        const locked = character.unlockLevel > scene.progression.level;
-        if (locked)
+        if (character.unlockWorld > scene.progression.unlockedWorld)
         {
-            scene.add.rectangle(centerX, 420, CARD_WIDTH - 4, CARD_HEIGHT - 4, 0x090c14, 0.62)
-                .setStrokeStyle(2, 0x7d8798);
-            scene.add.text(centerX, 420, `VERROUILLÉ\nNiveau ${character.unlockLevel}`, {
-                fontFamily: 'Arial Black, Arial',
-                fontSize: 18,
-                fontStyle: 'bold',
-                color: '#b8c1cf',
-                align: 'center',
-                lineSpacing: 8
+            characterImage.setAlpha(0.38);
+            const lock = scene.add.graphics().setPosition(centerX, 345);
+            lock.lineStyle(6, 0xffedb5).strokeRoundedRect(-13, -24, 26, 32, 12);
+            lock.fillStyle(0xffc357).fillRoundedRect(-22, -8, 44, 32, 4);
+            lock.fillStyle(0x261c33).fillCircle(0, 4, 5).fillRect(-2, 5, 4, 11);
+            const world = character.unlockWorld;
+            scene.add.text(centerX, 408, `Monde ${world + 1} • ${WORLDS[world].name}`, {
+                fontFamily: 'Arial', fontSize: 15, fontStyle: 'bold', color: '#ffda73',
+                backgroundColor: '#111827', padding: { x: 6, y: 4 }
             }).setOrigin(0.5);
+            cards.push({ character, lock });
+            background.on('pointerdown', () => scene.selectCharacter(character));
+            return;
         }
 
         background.on('pointerover', () => {
@@ -106,10 +109,7 @@ export function createCharacterCards (scene)
             scene.updateCharacterCards();
         });
         background.on('pointerdown', () => {
-            if (character.unlockLevel <= scene.progression.level)
-            {
-                scene.selectCharacter(character);
-            }
+            scene.selectCharacter(character);
             scene.tweens.add({
                 targets: characterImage,
                 scaleX: 2.28,
@@ -134,7 +134,8 @@ export function createCharacterCards (scene)
 
 export function updateCharacterCards (scene, cards)
 {
-    cards.forEach(({ background, aura, auraTween, idleTween, character }) => {
+    cards.forEach(({ background, aura, auraTween, idleTween, character, lock }) => {
+        if (lock) return;
         const selected = character.id === scene.selectedCharacterId;
         background.setFillStyle(selected ? 0x273b57 : 0x111827, 0.96);
         background.setStrokeStyle(selected ? 3 : 2, selected ? character.color : 0x65738b);

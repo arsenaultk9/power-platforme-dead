@@ -67,12 +67,12 @@ export function createGameHud (scene)
     updateProgressionText(scene);
 }
 
-export function showCombatText (scene, text)
+export function showCombatText (scene, text, duration = 650)
 {
     scene.combatText.setText(text);
     scene.combatText.setVisible(true);
     scene.combatMessageTimer?.remove();
-    scene.combatMessageTimer = scene.time.delayedCall(650, () => scene.combatText.setVisible(false));
+    scene.combatMessageTimer = scene.time.delayedCall(duration, () => scene.combatText.setVisible(false));
 }
 
 export function updatePlayerHealthText (scene)
@@ -87,7 +87,7 @@ export function updateProgressionText (scene)
         ? `${scene.progression.experience} XP • maximum`
         : `${scene.progression.experience} / ${nextThreshold} XP`;
 
-    scene.progressionText.setText(`NIVEAU ${scene.progression.level}  •  ${experience}`);
+    scene.progressionText.setText(`NIVEAU ${scene.progression.level}  •  ${experience}  •  ${scene.progression.coins} pièces`);
     scene.potionText.setText(
         `S • Potion de vie (${scene.progression.healthPotions}) • +${HEALTH_POTION_RESTORE} PV\n` +
         `2 • Potion de pouvoir (${scene.progression.powerPotions}) • +${POWER_POTION_RESTORE} PP`
