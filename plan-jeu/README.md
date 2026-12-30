@@ -7,9 +7,18 @@ encore le code du jeu.
 
 - JavaScript avec le moteur Phaser, sur PC.
 - Jeu solo de plateforme en 2D, vu de côté.
-- Le joueur choisit séparément son personnage et son pouvoir.
+- Le joueur choisit un des quatre personnages ; chacun possède son propre pouvoir.
 - Le dernier monde se déroule entre plusieurs univers.
 - La progression est sauvegardée automatiquement.
+
+## Personnages
+
+| Personnage | Description | Pouvoir |
+| --- | --- | --- |
+| Anthony | Enfant de 12 ans aux cheveux châtains ; le plus puissant des quatre. | Infinite |
+| Kevin | Musicien dans la trentaine aux cheveux longs. | Flamme éternelle |
+| Marie-Pierre | Femme blonde dans la trentaine. | Clones d'eau capables d'attaquer |
+| Marc-Antoine | Apparence à définir. | Black Flash |
 
 ## Étapes
 
@@ -32,7 +41,9 @@ jusqu'à ce que le jeu fonctionne.
 - Exécution sur PC dans un navigateur ou sous forme d'application de bureau.
 - Fonctionnement des passages entre les univers du dernier monde.
 - Règles de combat, d'expérience, de potions et de difficulté.
-- Nombre de personnages et moments où la sauvegarde automatique est effectuée.
+- Apparence de Marc-Antoine et détails des personnages non précisés.
+- Comment représenter la supériorité d'Anthony dans les statistiques et les pouvoirs.
+- Moments où la sauvegarde automatique est effectuée.
 - Direction artistique, noms et ressources originales pour les pouvoirs inspirés
   d'œuvres existantes.
 
