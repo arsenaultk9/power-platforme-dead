@@ -22,7 +22,14 @@ Vite ouvre ensuite le jeu sur `http://localhost:8080` par défaut.
 
 Sur l'écran d'accueil, cliquez sur **Jouer** ou appuyez sur **Entrée**
 pour ouvrir l'écran de jeu provisoire. Les flèches et les touches WASD
-fonctionnent également.
+fonctionnent également. Utilisez `A/D` ou les flèches gauche/droite pour
+avancer, puis `W`, `↑` ou `Espace` pour sauter. Une chute réapparait le
+personnage au point de départ provisoire.
+
+Déplacez la souris pour viser et cliquez avec le bouton gauche pour lancer un
+tir provisoire. Il disparaît au contact du sol, d'une plateforme ou d'un
+obstacle. Il ne fait aucun dégât et ne représente pas encore le pouvoir d'un
+personnage.
 
 Pour créer les fichiers de production:
 

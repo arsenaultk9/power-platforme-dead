@@ -9,6 +9,9 @@ encore le code du jeu.
 - Exécution du jeu dans un navigateur sur PC.
 - Jeu solo de plateforme en 2D, vu de côté.
 - Le joueur choisit un des quatre personnages ; chacun possède son propre pouvoir.
+- La souris sert à viser et le clic gauche à activer le pouvoir du personnage.
+  Le prototype utilise pour l'instant un tir purement visuel, sans dégâts.
+  Ce tir disparaît au contact du sol, d'une plateforme ou d'un obstacle.
 - Le dernier monde se déroule entre plusieurs univers.
 - La progression est sauvegardée automatiquement.
 

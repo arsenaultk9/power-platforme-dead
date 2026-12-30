@@ -7,7 +7,9 @@ Permettre de choisir un personnage parmi les quatre, chacun avec son pouvoir fix
 ## À faire
 
 1. Ajouter un écran de sélection présentant les quatre personnages et leurs pouvoirs.
-2. Ajouter des points de pouvoir et une commande d'activation.
+2. Ajouter des points de pouvoir ; viser à la souris et activer le pouvoir au clic gauche.
+   Un tir visuel provisoire existe déjà, sans dégâts ni pouvoir propre à un personnage ;
+   il disparaît au contact du sol, d'une plateforme ou d'un obstacle.
 3. Créer Infinite pour Anthony, avec des limites à définir.
 4. Créer la flamme éternelle pour Kevin et préciser sa durée et ses effets.
 5. Créer les clones d'eau de Marie-Pierre capables d'attaquer ; définir leur nombre et leur durée.
