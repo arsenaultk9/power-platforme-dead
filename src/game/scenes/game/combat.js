@@ -1,18 +1,16 @@
 import { showCombatText, updatePlayerHealthText, updateProgressionText } from './ui';
 import { addExperience, EXPERIENCE_PER_DEFEAT, saveProgression } from '../../progression';
+import { updatePortal } from './world';
 
 export function createEnemy (scene)
 {
-    scene.enemy = scene.add.rectangle(820, 692, 44, 64, 0xb95e54);
-    scene.physics.add.existing(scene.enemy);
-    scene.enemy.body.setSize(40, 64);
+    scene.enemy = scene.physics.add.sprite(1490, 680, scene.zone.sprite);
+    scene.enemy.body.setSize(48, 64);
     scene.enemy.body.setCollideWorldBounds(true);
     scene.enemy.body.setMaxVelocity(130, 850);
     scene.enemy.body.setDragX(600);
-    scene.enemy.setStrokeStyle(2, 0xffb09d);
     scene.enemy.setName('enemy');
     scene.enemyHealth = scene.ENEMY_MAX_HEALTH;
-    scene.enemyAlive = true;
     scene.lastEnemyAttackAt = -scene.ENEMY_ATTACK_COOLDOWN;
 
     scene.physics.add.collider(scene.enemy, scene.platforms);
@@ -69,6 +67,10 @@ export function performPlayerAttack (scene, pointer)
         onComplete: () => slash.destroy()
     });
 
+    if (!scene.enemyAlive)
+    {
+        return;
+    }
     const horizontalDistance = (scene.enemy.x - scene.player.x) * direction;
     const verticalDistance = Math.abs(scene.enemy.y - scene.player.y);
     if (horizontalDistance >= 0 && horizontalDistance <= scene.PLAYER_ATTACK_RANGE && verticalDistance <= 80)
@@ -127,9 +129,11 @@ function defeatEnemy (scene)
     scene.enemy.body.setVelocity(0, 0);
     scene.enemy.body.setAcceleration(0, 0);
     scene.enemy.body.enable = false;
-    scene.enemy.setFillStyle(0x555555);
+    scene.enemy.setTint(0x777777);
     scene.enemy.setAlpha(0.65);
     scene.enemyHealthText.setText('ENNEMI vaincu');
+    scene.progression.cleared = true;
+    updatePortal(scene);
     const levelsGained = addExperience(scene.progression, EXPERIENCE_PER_DEFEAT);
     const levelText = levelsGained.length ? ` • niveau ${levelsGained.at(-1)} atteint` : '';
     showCombatText(scene, `ENNEMI vaincu • +${EXPERIENCE_PER_DEFEAT} XP${levelText}`);
@@ -164,47 +168,35 @@ function defeatPlayer (scene)
 
 function flashTarget (scene, target, tint)
 {
-    if (typeof target.setTint === 'function')
-    {
-        target.setTint(tint);
-        scene.time.delayedCall(120, () => {
-            if (target.active && target.body.enable)
-            {
-                target.clearTint();
-            }
-        });
-    }
-    else
-    {
-        target.setStrokeStyle(3, tint);
-        scene.time.delayedCall(120, () => {
-            if (target.active)
-            {
-                target.setStrokeStyle(2, 0xffb09d);
-            }
-        });
-    }
+    target.setTint(tint);
+    scene.time.delayedCall(120, () => {
+        if (target.active && target.body.enable)
+        {
+            target.clearTint();
+        }
+    });
 }
 
 function updateEnemyHealthText (scene)
 {
-    scene.enemyHealthText.setText(`ENNEMI  ${scene.enemyHealth} / ${scene.ENEMY_MAX_HEALTH} PV`);
+    scene.enemyHealthText.setText(`${scene.zone.world.enemy}  ${scene.enemyHealth} / ${scene.ENEMY_MAX_HEALTH} PV`);
 }
 
 export function updateEnemy (scene)
 {
-    scene.enemyHealthText.setPosition(scene.enemy.x, scene.enemy.y - 52);
     if (!scene.enemyAlive)
     {
         return;
     }
 
+    scene.enemyHealthText.setPosition(scene.enemy.x, scene.enemy.y - 52);
     const horizontalDistance = scene.player.x - scene.enemy.x;
+    scene.enemy.setFlipX(horizontalDistance > 0);
     const absoluteDistance = Math.abs(horizontalDistance);
     const verticalDistance = Math.abs(scene.player.y - scene.enemy.y);
     const enemyGrounded = scene.enemy.body.blocked.down;
 
-    if (absoluteDistance > scene.ENEMY_ATTACK_RANGE &&
+    if (scene.player.x >= scene.combatStart && absoluteDistance > scene.ENEMY_ATTACK_RANGE &&
         absoluteDistance <= scene.ENEMY_FOLLOW_RANGE &&
         verticalDistance < 120)
     {

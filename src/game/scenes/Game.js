@@ -5,7 +5,7 @@ import { createPlayer, updatePlayer } from './game/player';
 import { createGameHud } from './game/ui';
 import { createWorld } from './game/world';
 import { updateCharacterPower } from './game/powers';
-import { loadProgression, getMaxHealth, getMaxPowerPoints } from '../progression';
+import { getMaxHealth, getMaxPowerPoints, saveProgression } from '../progression';
 
 export class Game extends Scene
 {
@@ -28,13 +28,22 @@ export class Game extends Scene
 
     create ()
     {
-        this.progression = loadProgression();
+        this.progression = this.registry.get('progression');
         this.PLAYER_MAX_HEALTH = getMaxHealth(this.progression.level);
         this.POWER_MAX_POINTS = getMaxPowerPoints(this.progression.level);
+        if (this.progression.playerHealth === 0)
+        {
+            this.progression.playerHealth = this.PLAYER_MAX_HEALTH;
+        }
+        this.events.once('shutdown', () => saveProgression(this.progression));
 
         createWorld(this);
         createPlayer(this);
-        createEnemy(this);
+        this.enemyAlive = !this.progression.cleared;
+        if (this.enemyAlive)
+        {
+            createEnemy(this);
+        }
 
         this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
         this.cameras.main.setDeadzone(260, 180);

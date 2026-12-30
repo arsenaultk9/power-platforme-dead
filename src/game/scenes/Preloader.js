@@ -1,5 +1,6 @@
 import { Scene } from 'phaser';
 import { CHARACTERS } from '../characters';
+import { createEnemySprites } from './game/enemySprites';
 
 export class Preloader extends Scene
 {
@@ -29,6 +30,7 @@ export class Preloader extends Scene
 
     create ()
     {
+        createEnemySprites(this.textures);
         CHARACTERS.forEach(({ id }) => {
             const key = `character-${id}-walk`;
 

@@ -1,3 +1,5 @@
+import { ZONES } from './worlds.js';
+
 export const PROGRESSION_STORAGE_KEY = 'power-platforme-dead-progress';
 export const EXPERIENCE_PER_DEFEAT = 50;
 export const XP_THRESHOLDS = [100, 250, 450, 700];
@@ -8,6 +10,8 @@ export const MAX_POTION_STOCK = 9;
 export function getDefaultProgression ()
 {
     return {
+        zone: 0,
+        cleared: false,
         level: 1,
         experience: 0,
         playerHealth: 100,
@@ -39,20 +43,11 @@ export function loadProgression ()
             return fallback;
         }
 
-        const level = clampInteger(parsed.level, 1, XP_THRESHOLDS.length + 1);
-        const maxHealth = getMaxHealth(level);
-        const maxPower = getMaxPowerPoints(level);
-        return {
-            level,
-            experience: clampInteger(parsed.experience, 0, Number.MAX_SAFE_INTEGER),
-            playerHealth: clampInteger(parsed.playerHealth, 0, maxHealth, maxHealth),
-            powerPoints: clampInteger(parsed.powerPoints, 0, maxPower, maxPower),
-            healthPotions: clampInteger(parsed.healthPotions, 0, MAX_POTION_STOCK, fallback.healthPotions),
-            powerPotions: clampInteger(parsed.powerPotions, 0, MAX_POTION_STOCK, fallback.powerPotions)
-        };
+        return normalizeProgression({ ...fallback, ...parsed });
     }
-    catch
+    catch (error)
     {
+        console.error('Lecture de la sauvegarde impossible.', error);
         return fallback;
     }
 }
@@ -63,9 +58,9 @@ export function saveProgression (progression)
     {
         localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(normalizeProgression(progression)));
     }
-    catch
+    catch (error)
     {
-        // localStorage is optional in restricted browser contexts.
+        console.error('Sauvegarde locale impossible.', error);
     }
 }
 
@@ -133,14 +128,18 @@ export function getNextExperienceThreshold (level)
 
 export function normalizeProgression (progression)
 {
+    const validZone = Number.isInteger(progression.zone) && !!ZONES[progression.zone];
     const level = clampInteger(progression.level, 1, XP_THRESHOLDS.length + 1);
     const maxHealth = getMaxHealth(level);
     const maxPower = getMaxPowerPoints(level);
     return {
+        zone: validZone ? progression.zone : 0,
+        cleared: validZone && progression.cleared === true,
         level,
         experience: clampInteger(progression.experience, 0, Number.MAX_SAFE_INTEGER),
         playerHealth: clampInteger(progression.playerHealth, 0, maxHealth, maxHealth),
-        powerPoints: clampInteger(progression.powerPoints, 0, maxPower, maxPower),
+        powerPoints: Number.isFinite(progression.powerPoints)
+            ? Math.min(maxPower, Math.max(0, progression.powerPoints)) : maxPower,
         healthPotions: clampInteger(progression.healthPotions, 0, MAX_POTION_STOCK),
         powerPotions: clampInteger(progression.powerPotions, 0, MAX_POTION_STOCK)
     };

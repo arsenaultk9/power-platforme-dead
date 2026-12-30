@@ -1,5 +1,6 @@
 import { performPlayerAttack } from './combat';
 import { performCharacterPower } from './powers';
+import { enterPortal } from './world';
 import { saveProgression, useHealthPotion, usePowerPotion } from '../../progression';
 import { showCombatText, updatePlayerHealthText, updateProgressionText } from './ui';
 
@@ -38,6 +39,12 @@ export function setupControls (scene)
     scene.events.once('shutdown', () => scene.input.setDefaultCursor('default'));
 
     scene.input.keyboard.once('keyup-ESC', () => scene.scene.start('MainMenu'));
+    scene.input.keyboard.on('keydown-F', (event) => {
+        if (!event.repeat)
+        {
+            enterPortal(scene);
+        }
+    });
     scene.input.keyboard.on('keydown-E', (event) => {
         if (!event.repeat)
         {

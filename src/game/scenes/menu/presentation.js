@@ -1,3 +1,5 @@
+import { ZONES } from '../../worlds';
+
 const labelStyle = {
     fontFamily: 'Arial, sans-serif',
     fontSize: 14,
@@ -50,10 +52,10 @@ export function createMenuFooter (scene)
         letterSpacing: 1
     }).setOrigin(0.5);
 
-    scene.add.text(512, 745, 'UN JOUEUR    /    JEU EN PRÉPARATION', {
+    scene.add.text(512, 742, ZONES[scene.progression.zone].title, {
         ...labelStyle,
-        fontSize: 9,
-        color: '#8090a3',
+        fontSize: 14,
+        color: '#7edbed',
         letterSpacing: 2
     }).setOrigin(0.5);
 }

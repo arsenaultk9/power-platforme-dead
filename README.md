@@ -20,8 +20,8 @@ npm run dev
 
 Vite ouvre ensuite le jeu sur `http://localhost:8080` par défaut.
 
-Les quatre personnages sont accessibles dans le niveau d'essai en attendant
-la progression. Cliquez sur une carte ou utilisez `1` à `4`, puis cliquez sur
+Marie-Pier est disponible au départ. Cliquez sur une carte débloquée ou
+utilisez `1` à `4`, puis cliquez sur
 **Jouer** ou appuyez sur **Entrée**. Utilisez `A/D` ou les flèches gauche/droite
 pour avancer et `W`, `↑` ou `Espace` pour sauter. Après une chute, le personnage
 réapparaît au départ. `Échap` revient au menu en jeu ; après une défaite,
@@ -34,7 +34,7 @@ la chute, la frappe et le retour du bras ont leurs propres poses.
 
 Déplacez la souris pour viser et cliquez avec le bouton gauche pour utiliser
 l'attaque de base au corps à corps. Elle a une portée de 60 pixels, une cadence
-de 450 ms et inflige 20 dégâts. Un ennemi d'essai poursuit le joueur, attaque
+de 450 ms et inflige 20 dégâts. L'ennemi de chaque zone poursuit le joueur, attaque
 automatiquement à portée et inflige 10 dégâts toutes les 800 ms. Les jauges
 affichent la vie du joueur et de l'ennemi.
 
@@ -59,6 +59,23 @@ utiliser une potion de pouvoir (+50 PP). Les potions ne dépassent pas leur
 maximum et leur inventaire est limité à 9 unités par type. La progression,
 la vie, les points de pouvoir et l'inventaire sont sauvegardés automatiquement
 dans le navigateur avec `localStorage`.
+
+## Parcours
+
+Chaque monde comporte trois zones. Sautez entre les plateformes, battez
+l'ennemi puis placez-vous devant le portail vert et appuyez sur `F`.
+La troisième zone se termine par l'arène du futur boss.
+
+| Monde | Ennemi | Décor |
+| --- | --- | --- |
+| 1. Mer | Crabe corail | Fonds marins et récifs |
+| 2. Volcan | Salamandre de braise | Coulées de lave et roche |
+| 3. Espace | Drone orbital | Plateformes étroites en orbite |
+| 4. Multivers | Spectre de faille | Mer, volcan puis espace, reliés par des portails |
+
+Le jeu sauvegarde la zone et la victoire sur son ennemi. Après une défaite,
+relancez la zone depuis le menu avec toute votre vie. Le dernier portail
+ramène au menu pour refaire le parcours depuis la Mer avec vos acquis.
 
 Pour créer les fichiers de production:
 

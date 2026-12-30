@@ -9,11 +9,12 @@ encore le code du jeu.
 - Exécution du jeu dans un navigateur sur PC.
 - Jeu solo de plateforme en 2D, vu de côté.
 - Le joueur choisit un des quatre personnages ; chacun possède son propre pouvoir.
-- Les quatre personnages sont accessibles dans le prototype jusqu'à la mise en
-  place de la progression. Les déblocages du tableau concernent le jeu avec progression.
+- Marie-Pier est accessible au départ ; les autres personnages se débloquent avec la progression.
 - La souris sert à viser, le clic gauche à attaquer au corps à corps et `E`
   à activer le pouvoir fixe. Le tir provisoire a été remplacé par le combat.
-- Le dernier monde se déroule entre plusieurs univers.
+- Ordre : Mer → Volcan → Espace → Multivers. Chaque monde compte trois zones.
+  Il faut vaincre l'ennemi de la zone avant de passer au portail suivant.
+- Dans le Multivers, le joueur change d'univers avec une touche devant le portail (`F` dans le prototype).
 - La progression est sauvegardée automatiquement.
 
 ## Personnages
@@ -51,7 +52,6 @@ provisoire par les designs validés avant d'ajouter le combat.
 
 ## Choix à préciser
 
-- Fonctionnement des passages entre les univers du dernier monde.
 - Règles de combat, d'expérience, de potions et de difficulté.
 - Détails d'apparence supplémentaires de Kevin et Marie-Pierre non précisés.
 - Comment représenter la supériorité d'Anthony dans les statistiques et les pouvoirs.

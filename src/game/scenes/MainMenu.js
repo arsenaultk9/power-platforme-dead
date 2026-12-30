@@ -14,7 +14,8 @@ export class MainMenu extends Scene
 
     create ()
     {
-        this.progression = loadProgression();
+        this.progression = this.registry.get('progression') ?? loadProgression();
+        this.registry.set('progression', this.progression);
         this.add.image(512, 384, 'menu-arena');
         createMenuHeader(this);
 
