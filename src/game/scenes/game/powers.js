@@ -173,7 +173,7 @@ function strikeLightning (scene)
         targets: bolt, alpha: 0, duration: 240, ease: 'Quad.In',
         onComplete: () => bolt.destroy()
     });
-    damageEnemy(scene, 20);
+    damageEnemy(scene, 20, Math.sign(dx) || 1);
 }
 
 function startFlame (scene)
@@ -203,7 +203,7 @@ function updateFlame (scene, now)
         Math.abs(scene.enemy.y - scene.player.y) <= 90)
     {
         scene.nextFlameHit = now + 400;
-        damageEnemy(scene, 10);
+        damageEnemy(scene, 10, scene.powerDirection);
     }
 }
 
@@ -240,7 +240,7 @@ function updateClones (scene, now, elapsed)
         if (distance <= 36 && now >= clone.nextHit)
         {
             clone.nextHit = now + 700;
-            damageEnemy(scene, 10);
+            damageEnemy(scene, 10, Math.sign(dx) || 1);
         }
 
         const side = scene.player.x <= scene.enemy.x ? -1 : 1;
@@ -271,7 +271,7 @@ function blackFlash (scene)
         targets: flash, alpha: 0, scale: 1.6, angle: 25, duration: 360,
         onComplete: () => flash.destroy()
     });
-    damageEnemy(scene, 40);
+    damageEnemy(scene, 40, scene.powerDirection);
     if (scene.enemyAlive)
     {
         showCombatText(scene, 'BLACK FLASH • 40 dégâts');

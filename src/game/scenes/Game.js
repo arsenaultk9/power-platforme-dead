@@ -20,6 +20,9 @@ export class Game extends Scene
     ENEMY_ATTACK_RANGE = 55;
     ENEMY_ATTACK_COOLDOWN = 800;
     ENEMY_FOLLOW_RANGE = 520;
+    PLAYER_KNOCKBACK_VELOCITY = 260;
+    ENEMY_KNOCKBACK_VELOCITY = 760;
+    KNOCKBACK_LIFT_VELOCITY = 180;
 
     constructor ()
     {

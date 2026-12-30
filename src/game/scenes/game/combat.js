@@ -86,11 +86,11 @@ export function performPlayerAttack (scene, pointer)
     const verticalDistance = Math.abs(scene.enemy.y - scene.player.y);
     if (horizontalDistance >= 0 && horizontalDistance <= scene.PLAYER_ATTACK_RANGE && verticalDistance <= 80)
     {
-        damageEnemy(scene, scene.PLAYER_ATTACK_DAMAGE);
+        damageEnemy(scene, scene.PLAYER_ATTACK_DAMAGE, direction);
     }
 }
 
-export function damageEnemy (scene, damage)
+export function damageEnemy (scene, damage, attackDirection = 1)
 {
     if (!scene.enemyAlive || !scene.playerAlive)
     {
@@ -111,6 +111,18 @@ export function damageEnemy (scene, damage)
     if (scene.enemyHealth === 0)
     {
         defeatEnemy(scene);
+    }
+    else
+    {
+        scene.enemy.body.setMaxVelocity(scene.ENEMY_KNOCKBACK_VELOCITY, 850);
+        repelTarget(scene.enemy, attackDirection, scene.ENEMY_KNOCKBACK_VELOCITY, scene.KNOCKBACK_LIFT_VELOCITY);
+        scene.lastEnemyKnockbackUntil = scene.playTime + 220;
+        scene.time.delayedCall(220, () => {
+            if (scene.enemyAlive && scene.enemy?.body)
+            {
+                scene.enemy.body.setMaxVelocity(130, 850);
+            }
+        });
     }
 }
 
@@ -137,6 +149,20 @@ function damagePlayer (scene, damage)
     if (scene.playerHealth === 0)
     {
         defeatPlayer(scene);
+    }
+    else
+    {
+        const knockbackDirection = Math.sign(scene.player.x - scene.enemy.x) || (scene.player.flipX ? -1 : 1);
+        repelTarget(scene.player, knockbackDirection, scene.PLAYER_KNOCKBACK_VELOCITY, scene.KNOCKBACK_LIFT_VELOCITY);
+    }
+}
+
+function repelTarget (target, direction, horizontalVelocity, liftVelocity)
+{
+    target.body.setVelocityX(direction * horizontalVelocity);
+    if (target.body.blocked.down)
+    {
+        target.body.setVelocityY(-liftVelocity);
     }
 }
 
@@ -242,7 +268,8 @@ export function updateEnemy (scene)
     const verticalDistance = Math.abs(scene.player.y - scene.enemy.y);
     const enemyGrounded = scene.enemy.body.blocked.down;
 
-    if (scene.player.x >= scene.combatStart && absoluteDistance > scene.ENEMY_ATTACK_RANGE &&
+    if (scene.playTime >= (scene.lastEnemyKnockbackUntil ?? 0) &&
+        scene.player.x >= scene.combatStart && absoluteDistance > scene.ENEMY_ATTACK_RANGE &&
         absoluteDistance <= scene.ENEMY_FOLLOW_RANGE &&
         verticalDistance < 120)
     {

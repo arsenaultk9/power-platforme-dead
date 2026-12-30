@@ -6,6 +6,8 @@
 - [x] Un combattant vaincu ne continue pas à combattre.
 - [x] La vie affichée correspond à la vie restante.
 - [x] Le bras du personnage se lève pendant une attaque de base.
+- [ ] Une attaque au corps à corps repousse l’ennemi.
+- [ ] Une attaque ennemie repousse le joueur.
 
 Seuils vérifiés dans Phaser : frappe à 60 px mais pas à 61, cadence de 450 ms
 mais pas 449 ; poursuite à 520 px mais pas à 521, attaque à 55 px mais pas à

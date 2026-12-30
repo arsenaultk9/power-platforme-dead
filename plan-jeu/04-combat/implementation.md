@@ -13,6 +13,8 @@ Combattre un ennemi simple sans utiliser encore les pouvoirs spéciaux.
 5. Définir ce qui arrive lorsque le joueur ou l'ennemi est vaincu.
 
 Les commandes, la portée, la cadence et le comportement de l'ennemi sont à confirmer.
+Après chaque attaque réussie, l’adversaire touché est brièvement repoussé dans
+la direction opposée à l’impact.
 
 ## Choix confirmés pour cette étape
 
